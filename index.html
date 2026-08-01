@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="새 모니터를 반품 기한 안에 점검하는 오프라인 화면·포트·물리 상태 검수 도구">
+<meta name="description" content="PC 모니터와 모바일 화면을 반품 기한 안에 점검하는 오프라인 디스플레이 검수 도구">
 <meta name="theme-color" content="#0b0f0d">
-<meta property="og:title" content="모니터 검수 도구 — Monitor Check">
-<meta property="og:description" content="불량화소, 빛샘, 균일도, 밴딩, 잔상과 주사율을 한 번에 점검하세요.">
+<meta property="og:title" content="화면 검수 도구 — Monitor Check">
+<meta property="og:description" content="PC 모니터와 모바일 화면의 불량화소, 균일도, 터치, 잔상과 주사율을 한 번에 점검하세요.">
 <meta property="og:type" content="website">
-<title>모니터 검수 도구 — Monitor Check</title>
+<title>화면 검수 도구 — Monitor Check</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f0d'/%3E%3Crect x='11' y='13' width='42' height='30' rx='4' fill='none' stroke='%23b9ec8b' stroke-width='5'/%3E%3Cpath d='M25 52h14M32 43v9' stroke='%23b9ec8b' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -46,11 +46,12 @@
                 "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", sans-serif;
     line-height:1.55;
   }
-  button, input { font:inherit; }
+  button, input, select { font:inherit; }
   button { color:inherit; }
   a { color:inherit; }
   :focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
   [hidden] { display:none !important; }
+  .visually-hidden { position:absolute !important; width:1px !important; height:1px !important; padding:0 !important; margin:-1px !important; overflow:hidden !important; clip:rect(0,0,0,0) !important; white-space:nowrap !important; border:0 !important; }
 
   .skip-link {
     position:fixed; top:10px; left:10px; z-index:50; transform:translateY(-160%);
@@ -71,6 +72,18 @@
   .brand-mark::after { content:""; position:absolute; width:8px; height:2px; left:5px; bottom:-6px; background:var(--accent); }
   .privacy { color:var(--muted); font-size:12px; }
   .privacy::before { content:""; display:inline-block; width:6px; height:6px; margin:0 7px 1px 0; border-radius:50%; background:var(--accent); box-shadow:0 0 12px rgba(185,236,139,.7); }
+  .head-actions { display:flex; align-items:center; gap:18px; }
+  .language-select { min-height:42px; border:1px solid var(--line); border-radius:10px; padding:0 30px 0 11px; background:#0e1310; color:var(--text); font-size:11px; font-weight:700; cursor:pointer; }
+  .device-switch { display:flex; gap:4px; padding:4px; border:1px solid var(--line); border-radius:11px; background:#0e1310; }
+  .device-button { display:flex; min-height:34px; align-items:center; gap:7px; border:0; border-radius:7px; padding:0 11px; background:transparent; color:var(--dim); font-size:11px; font-weight:700; cursor:pointer; transition:background .2s ease,color .2s ease,transform .2s ease; }
+  .device-button:hover { color:var(--text); }
+  .device-button:active { transform:scale(.97); }
+  .device-button[aria-pressed="true"] { background:var(--surface-2); color:var(--accent); box-shadow:inset 0 0 0 1px rgba(185,236,139,.16); }
+  .device-icon { position:relative; display:inline-block; flex:0 0 auto; border:1.5px solid currentColor; }
+  .device-icon.desktop { width:15px; height:10px; border-radius:2px; }
+  .device-icon.desktop::after { content:""; position:absolute; left:4px; bottom:-4px; width:5px; height:1.5px; background:currentColor; }
+  .device-icon.mobile { width:8px; height:14px; border-radius:2px; }
+  .device-icon.mobile::after { content:""; position:absolute; left:2px; bottom:1px; width:2px; height:1px; border-radius:2px; background:currentColor; }
 
   .hero { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(310px,.8fr); gap:64px; align-items:end; padding:86px 0 68px; }
   .eyebrow { margin:0 0 16px; color:var(--accent); font:600 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.13em; text-transform:uppercase; }
@@ -81,6 +94,8 @@
     position:relative; padding:24px; overflow:hidden; background:rgba(19,25,22,.88);
     border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow);
   }
+  .auto-boundary { width:min(1120px,calc(100% - 40px)); margin:12px auto 0; color:var(--dim); font-size:12px; }
+  .auto-boundary strong { color:var(--accent); font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.08em; }
   .launch-card::before { content:""; position:absolute; inset:0 0 auto; height:2px; background:linear-gradient(90deg,var(--accent),transparent 72%); }
   .launch-top { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:22px; }
   .launch-label { color:var(--muted); font-size:13px; }
@@ -205,6 +220,7 @@
   .solid-yellow { background:#ff0; }
   .solid-gray-50 { background:#808080; }
   .solid-gray-25 { background:#404040; }
+  .solid-gray-05 { background:#0d0d0d; }
   .gradient-test { background:linear-gradient(90deg,#000 0%,#fff 100%); }
   .grid-test { background-color:#080808; background-image:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 40px); }
   .text-test { padding:clamp(62px,9vh,120px) clamp(22px,5vw,86px); overflow:auto !important; background:#fff; color:#070707; font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; }
@@ -221,13 +237,29 @@
   .motion-lane:nth-child(3) .motion-runner { animation-duration:1.45s; animation-delay:-1.1s; }
   .runner-block { height:100%; background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 8px); }
   .motion-runner b { padding-left:13px; font:700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .edge-test { background:#050505; color:#fff; }
+  .edge-frame { position:absolute; inset:max(7px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left)); border:3px solid #fff; box-shadow:inset 0 0 0 3px #f00; }
+  .edge-frame::before, .edge-frame::after { content:""; position:absolute; background:#fff; }
+  .edge-frame::before { top:50%; left:0; width:100%; height:1px; }
+  .edge-frame::after { top:0; left:50%; width:1px; height:100%; }
+  .edge-label { position:absolute; z-index:1; padding:5px 7px; background:#050505; color:#fff; font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .edge-label.tl { top:5px; left:5px; } .edge-label.tr { top:5px; right:5px; }
+  .edge-label.bl { bottom:5px; left:5px; } .edge-label.br { right:5px; bottom:5px; }
+  .cutout-guide { position:absolute; top:max(10px,env(safe-area-inset-top)); left:50%; z-index:1; transform:translateX(-50%); padding:5px 12px; border:1px dashed #fff; border-radius:0 0 10px 10px; background:#050505; color:#fff; font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace; white-space:nowrap; }
+  .touch-test { padding:7px; background:#080b09; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .touch-grid { width:100%; height:100%; display:grid; grid-template-columns:repeat(12,1fr); grid-template-rows:repeat(18,1fr); gap:2px; }
+  .touch-cell { min-width:0; min-height:0; border:1px solid #344239; background:#111713; transition:background .08s linear,border-color .08s linear; }
+  .touch-cell.touched { border-color:var(--accent); background:var(--accent); box-shadow:0 0 10px rgba(185,236,139,.28); }
   @keyframes scan { from { transform:translateX(-190px); } to { transform:translateX(calc(100vw + 12px)); } }
 
   @media (max-width:800px) {
     .wrap { width:min(100% - 28px,680px); }
-    .site-head { padding:17px 0; }
-    .privacy { font-size:0; }
-    .privacy::after { content:"OFFLINE"; font-size:10px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .auto-boundary { width:min(100% - 28px,680px); }
+    .site-head { padding:13px 0; }
+    .head-actions { gap:8px; }
+    .device-button { min-height:32px; padding:0 8px; }
+    .privacy { display:none; }
+    .language-select { min-height:42px; max-width:86px; padding-left:8px; }
     .hero { grid-template-columns:1fr; gap:36px; padding:58px 0 48px; }
     h1 { font-size:clamp(46px,14vw,68px); }
     .lead { margin-top:22px; }
@@ -250,6 +282,9 @@
   }
 
   @media (max-width:480px) {
+    .brand { font-size:0; }
+    .brand-mark { margin-right:3px; }
+    .device-button { font-size:10px; }
     .date-fields { grid-template-columns:1fr; }
     .panel { padding:21px; }
     .test-row { padding-block:16px; }
@@ -269,24 +304,38 @@
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<a class="skip-link" id="skipLink" href="#main">본문으로 건너뛰기</a>
 
 <div id="home">
   <header class="wrap site-head">
     <div class="brand"><span class="brand-mark" aria-hidden="true"></span> Monitor Check</div>
-    <div class="privacy">설치 없음 · 수집 없음 · 로컬 저장</div>
+    <div class="head-actions">
+      <div class="device-switch" id="deviceSwitch" role="group" aria-label="검사할 화면 선택">
+        <button class="device-button" id="desktopModeButton" type="button" data-mode="desktop" aria-pressed="true"><span class="device-icon desktop" aria-hidden="true"></span><span>PC 모니터</span></button>
+        <button class="device-button" id="mobileModeButton" type="button" data-mode="mobile" aria-pressed="false"><span class="device-icon mobile" aria-hidden="true"></span><span>모바일</span></button>
+      </div>
+      <label class="visually-hidden" id="languageLabel" for="languageSelect">언어 선택</label>
+      <select class="language-select" id="languageSelect" aria-label="언어 선택">
+        <option value="ko">한국어</option>
+        <option value="en">English</option>
+        <option value="zh">简体中文</option>
+        <option value="hi">हिन्दी</option>
+        <option value="es">Español</option>
+      </select>
+      <div class="privacy" id="privacyText">설치 없음 · 수집 없음 · 로컬 저장</div>
+    </div>
   </header>
 
   <main id="main">
     <section class="wrap hero" aria-labelledby="hero-title">
       <div>
-        <p class="eyebrow">Display acceptance test / 2026</p>
+        <p class="eyebrow" id="modeEyebrow">Display acceptance test / 2026</p>
         <h1 id="hero-title">받자마자,<br>화면부터 끝까지.</h1>
-        <p class="lead">불량화소만 보고 끝내지 마세요. 화면 14단계와 포트·전원·물리 상태를 기록하고, 반품 기한의 절반 전에 판단하세요.</p>
+        <p class="lead" id="heroLead">불량화소만 보고 끝내지 마세요. 화면 14단계와 포트·전원·물리 상태를 기록하고, 반품 기한의 절반 전에 판단하세요.</p>
       </div>
-      <aside class="launch-card" aria-label="화면 검사 진행 상태">
+      <aside class="launch-card" id="launchCard" aria-label="화면 검사 진행 상태">
         <div class="launch-top">
-          <span class="launch-label">화면 검사 진행률</span>
+          <span class="launch-label" id="progressLabel">화면 검사 진행률</span>
           <span class="launch-count" id="visualCount">0 / 14</span>
         </div>
         <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="homeProgress"></div></div>
@@ -297,35 +346,36 @@
       </aside>
     </section>
 
-    <dl class="wrap diagnostics" aria-label="현재 디스플레이 진단 정보">
+    <dl class="wrap diagnostics" id="diagnostics" aria-label="현재 디스플레이 진단 정보">
       <div class="diagnostic">
-        <dt>추정 출력 해상도</dt>
+        <dt id="resolutionLabel">추정 출력 해상도</dt>
         <dd id="resolution">—</dd>
-        <p>CSS 화면 크기 × 픽셀 배율. 패널 원해상도는 OS 설정에서 다시 확인하세요.</p>
+        <p id="resolutionNote">CSS 화면 크기 × 픽셀 배율. 패널 원해상도는 OS 설정에서 다시 확인하세요.</p>
       </div>
       <div class="diagnostic">
-        <dt>브라우저 측정 주사율</dt>
+        <dt id="refreshLabel">브라우저 측정 주사율</dt>
         <dd id="refreshRate">측정 중…</dd>
-        <p>탭이 활성화된 상태의 근사값입니다. <button class="text-button" id="remeasure" type="button">다시 측정</button></p>
+        <p><span id="refreshNote">탭이 활성화된 상태의 근사값입니다.</span> <button class="text-button" id="remeasure" type="button">다시 측정</button></p>
       </div>
       <div class="diagnostic">
-        <dt>픽셀 배율</dt>
+        <dt id="pixelRatioLabel">픽셀 배율</dt>
         <dd id="pixelRatio">—</dd>
-        <p>1.0 초과면 HiDPI 스케일링이 동작 중입니다.</p>
+        <p id="pixelRatioNote">1.0 초과면 HiDPI 스케일링이 동작 중입니다.</p>
       </div>
       <div class="diagnostic">
-        <dt>전체화면 API</dt>
-        <dd id="fullscreenSupport">—</dd>
-        <p>미지원 기기에서도 브라우저 영역을 채워 검사를 진행합니다.</p>
+        <dt id="fourthDiagnosticLabel">전체화면 API</dt>
+        <dd id="fourthDiagnosticValue">—</dd>
+        <p id="fourthDiagnosticNote">미지원 기기에서도 브라우저 영역을 채워 검사를 진행합니다.</p>
       </div>
     </dl>
+    <p class="auto-boundary" id="autoBoundary"><strong>AUTO</strong> 브라우저 신호와 터치 도달 범위는 자동 측정합니다. 실제 패널의 불량화소·빛샘·무라·잔상은 사람 눈이나 외부 카메라가 필요합니다.</p>
 
     <section class="wrap section" aria-labelledby="visual-heading">
       <div class="section-head">
-        <div class="section-index">01 / SCREEN</div>
+        <div class="section-index" id="visualIndex">01 / SCREEN</div>
         <div>
           <h2 id="visual-heading">픽셀에서 움직임까지,<br>보이는 문제를 찾습니다.</h2>
-          <p class="section-copy">각 화면에서 <strong>정상</strong> 또는 <strong>문제 발견</strong>을 기록하세요. 안내 패널은 4초 뒤 사라지며 화면을 누르거나 <kbd>H</kbd>로 다시 표시할 수 있습니다.</p>
+          <p class="section-copy" id="visualCopy">각 화면에서 <strong>정상</strong> 또는 <strong>문제 발견</strong>을 기록하세요. 안내 패널은 4초 뒤 사라지며 화면을 누르거나 <kbd>H</kbd>로 다시 표시할 수 있습니다.</p>
         </div>
       </div>
       <div class="test-list" id="visualList"></div>
@@ -333,22 +383,22 @@
 
     <section class="wrap section" id="decision" aria-labelledby="decision-heading">
       <div class="section-head">
-        <div class="section-index">02 / DECIDE</div>
+        <div class="section-index" id="decisionIndex">02 / DECIDE</div>
         <div>
           <h2 id="decision-heading">마감일이 아니라,<br>절반 지점에 결정합니다.</h2>
-          <p class="section-copy">판매자가 확정한 수령일과 반품 마감일을 입력하면 중간 판단일을 계산합니다. 정책 문구와 주문 화면을 별도로 캡처해 두세요.</p>
+          <p class="section-copy" id="decisionCopy">판매자가 확정한 수령일과 반품 마감일을 입력하면 중간 판단일을 계산합니다. 정책 문구와 주문 화면을 별도로 캡처해 두세요.</p>
         </div>
       </div>
       <div class="decision-grid">
         <div class="panel">
-          <h3>반품 일정</h3>
-          <p class="panel-intro">날짜는 서버로 전송되지 않고 이 브라우저에만 남습니다.</p>
+          <h3 id="scheduleTitle">반품 일정</h3>
+          <p class="panel-intro" id="scheduleIntro">날짜는 서버로 전송되지 않고 이 브라우저에만 남습니다.</p>
           <div class="date-fields">
-            <label>제품 수령일<input type="date" id="receivedDate"></label>
-            <label>판매자 확정 마감일<input type="date" id="returnDate"></label>
+            <label><span id="receivedLabel">제품 수령일</span><input type="date" id="receivedDate"></label>
+            <label><span id="deadlineLabel">판매자 확정 마감일</span><input type="date" id="returnDate"></label>
           </div>
           <div class="date-result" id="dateResult" aria-live="polite">
-            <span>권장 최종 판단일</span>
+            <span id="decisionDateLabel">권장 최종 판단일</span>
             <strong>날짜를 입력하세요</strong>
             <p>판매자 고지 마감일이 이 계산보다 항상 우선합니다.</p>
           </div>
@@ -369,10 +419,10 @@
 
     <section class="wrap section" aria-labelledby="manual-heading">
       <div class="section-head">
-        <div class="section-index">03 / HARDWARE</div>
+        <div class="section-index" id="manualIndex">03 / HARDWARE</div>
         <div>
           <h2 id="manual-heading">브라우저 밖에서<br>여섯 가지를 더 봅니다.</h2>
-          <p class="section-copy">화면이 정상이어도 케이블·포트·전원·외관 문제는 반품 사유가 됩니다. 연결을 바꿔 가며 하나씩 확인하세요.</p>
+          <p class="section-copy" id="manualCopy">화면이 정상이어도 케이블·포트·전원·외관 문제는 반품 사유가 됩니다. 연결을 바꿔 가며 하나씩 확인하세요.</p>
         </div>
       </div>
       <div class="manual-list" id="manualList"></div>
@@ -381,17 +431,17 @@
     <section class="wrap instructions" aria-labelledby="keys-heading">
       <div class="section-index" id="keys-heading">KEYBOARD</div>
       <div>
-        <div class="key-line">
+        <div class="key-line" id="controlHelp">
           <kbd>→</kbd> <kbd>Space</kbd> 다음 &nbsp; <kbd>←</kbd> 이전 &nbsp;
           <kbd>P</kbd> 정상 &nbsp; <kbd>F</kbd> 문제 &nbsp; <kbd>H</kbd> 안내 &nbsp; <kbd>Esc</kbd> 종료
         </div>
-        <p class="fine-print"><strong>검사 전:</strong> 패널을 20분 정도 켜 두고 브라우저 줌을 100%로 맞춘 뒤 HDR·True Tone·Night Shift 같은 자동 색상 보정을 끄세요. <strong>측정 한계:</strong> 주사율은 브라우저 렌더링 간격의 근사값이므로 OS 표시 설정과 함께 확인해야 합니다. 빛샘은 어두운 방에서 실제 눈으로 판단하고, 사진의 과장된 노출만으로 결론 내리지 마세요.</p>
+        <p class="fine-print" id="modeFinePrint"><strong>검사 전:</strong> 패널을 20분 정도 켜 두고 브라우저 줌을 100%로 맞춘 뒤 HDR·True Tone·Night Shift 같은 자동 색상 보정을 끄세요. <strong>측정 한계:</strong> 주사율은 브라우저 렌더링 간격의 근사값이므로 OS 표시 설정과 함께 확인해야 합니다. 빛샘은 어두운 방에서 실제 눈으로 판단하고, 사진의 과장된 노출만으로 결론 내리지 마세요.</p>
       </div>
     </section>
   </main>
 
   <footer class="wrap">
-    <span>모든 검사 기록은 브라우저의 localStorage에만 저장됩니다.</span>
+    <span id="footerPrivacy">모든 검사 기록은 브라우저의 localStorage에만 저장됩니다.</span>
     <span><a href="https://github.com/euuuuuuan/monitor-check">GitHub</a> · MIT License</span>
   </footer>
 </div>
@@ -418,10 +468,10 @@
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<noscript><p style="padding:24px;color:#fff">이 도구는 검사를 진행하고 결과를 저장하기 위해 JavaScript가 필요합니다.</p></noscript>
+<noscript><p style="padding:24px;color:#fff">JavaScript is required to run and save this display test.</p></noscript>
 
 <script>
-const steps = [
+const desktopSteps = [
   { name:'흰색', group:'불량화소', note:'가까이에서 전체를 훑으며 검거나 색이 다른 암점을 찾으세요.', short:'암점과 색이 다른 픽셀', cls:'solid-white' },
   { name:'검정', group:'빛샘', note:'불을 끄고 휘점과 모서리 백라이트 빛샘을 확인하세요.', short:'휘점과 모서리 빛샘', cls:'solid-black' },
   { name:'빨강', group:'서브픽셀', note:'빨강에서만 보이는 점이나 어두운 픽셀을 찾으세요.', short:'R 서브픽셀 불량', cls:'solid-red' },
@@ -447,7 +497,7 @@ const steps = [
     <div class="motion-lane"><div class="motion-runner"><span class="runner-block"></span><b>FAST</b></div></div>` }
 ];
 
-const manualChecks = [
+const desktopManualChecks = [
   { id:'signal', name:'원해상도 · 목표 주사율 · 케이블', detail:'OS 디스플레이 설정에서 구매 사양의 해상도와 주사율을 확인하고 USB-C, DP, HDMI를 각각 시험합니다.' },
   { id:'power', name:'USB-C PD 실제 공급 전력', detail:'macOS 시스템 정보 › 전원에서 어댑터 와트 수를 확인합니다. 고부하 중 충전 유지 여부도 봅니다.' },
   { id:'ports', name:'전체 포트 · USB 허브', detail:'각 영상 입력과 USB-A 허브에 키보드·마우스·저장장치를 연결해 인식과 끊김을 확인합니다.' },
@@ -456,34 +506,238 @@ const manualChecks = [
   { id:'policy', name:'반품 · 보증 조건 증빙', detail:'반품 기산점과 마감일, 설치비 공제, 픽셀 판정 기준, 보증 시작일을 주문 화면과 판매자 답변으로 남깁니다.' }
 ];
 
-const STORAGE_KEY = 'monitor-check-v2';
+const mobileSteps = [
+  { name:'흰색', group:'불량화소', note:'화면 밝기를 높이고 검거나 색이 다른 픽셀과 얼룩을 찾으세요.', short:'암점·얼룩·색 편차', cls:'solid-white' },
+  { name:'검정', group:'OLED·빛샘', note:'불을 끄고 밝은 픽셀, LCD 빛샘, OLED의 완전한 검정을 확인하세요.', short:'휘점·빛샘·OLED 블랙', cls:'solid-black' },
+  { name:'빨강', group:'서브픽셀', note:'빨강에서만 어둡거나 다른 색으로 보이는 픽셀을 찾으세요.', short:'R 서브픽셀 불량', cls:'solid-red' },
+  { name:'녹색', group:'서브픽셀', note:'녹색에서만 어둡거나 다른 색으로 보이는 픽셀을 찾으세요.', short:'G 서브픽셀 불량', cls:'solid-green' },
+  { name:'파랑', group:'서브픽셀', note:'파랑에서만 어둡거나 다른 색으로 보이는 픽셀을 찾으세요.', short:'B 서브픽셀 불량', cls:'solid-blue' },
+  { name:'시안', group:'혼합색', note:'녹색과 파랑 서브픽셀 조합의 이상을 확인하세요.', short:'G+B 조합 불량', cls:'solid-cyan' },
+  { name:'마젠타', group:'혼합색', note:'빨강과 파랑 서브픽셀 조합의 이상을 확인하세요.', short:'R+B 조합 불량', cls:'solid-magenta' },
+  { name:'노랑', group:'혼합색', note:'빨강과 녹색 서브픽셀 조합의 이상을 확인하세요.', short:'R+G 조합 불량', cls:'solid-yellow' },
+  { name:'회색 5%', group:'저계조', note:'밝기를 10~20%로 낮추고 녹색기·분홍기, 세로줄과 OLED 무라를 보세요.', short:'OLED 무라·저밝기 색 틀어짐', cls:'solid-gray-05' },
+  { name:'회색 50%', group:'균일도', note:'얼룩, 밝기 편차, 번인이나 이전 화면의 잔상이 남는지 확인하세요.', short:'균일도·번인·잔상', cls:'solid-gray-50' },
+  { name:'그라데이션', group:'계조', note:'검정에서 흰색까지 계단 같은 줄무늬나 색 끊김 없이 부드러운지 보세요.', short:'밴딩과 계조 끊김', cls:'gradient-test' },
+  { name:'가장자리·노치', group:'안전영역', note:'흰색·빨강 이중선이 네 모서리와 카메라·노치 주변까지 모두 보이는지 확인하세요.', short:'잘림·라운드 코너·카메라 홀', cls:'edge-test', html:`
+    <div class="edge-frame"><span class="edge-label tl">TOP LEFT</span><span class="edge-label tr">TOP RIGHT</span><span class="edge-label bl">BOTTOM LEFT</span><span class="edge-label br">BOTTOM RIGHT</span></div>
+    <div class="cutout-guide">CAMERA / NOTCH SAFE AREA</div>` },
+  { name:'터치 격자', group:'터치', note:'손가락으로 화면 전체를 칠하세요. 지나가지 않는 칸과 가장자리 터치 누락을 찾으세요.', short:'터치 사각·가장자리 제스처', cls:'touch-test', interactive:'touch' },
+  { name:'텍스트', group:'선명도', note:'작은 글자의 획과 세로줄이 번지거나 색이 갈라지지 않는지 보세요.', short:'작은 글자와 색 번짐', cls:'text-test', html:`
+    <p class="s18">18px — 모바일 본문 크기입니다. 획이 또렷해야 합니다.</p>
+    <p class="s14">14px — 앱 보조 문구입니다. 가나다라마바사 · ABCDEFG · 0123456789</p>
+    <p class="s12">12px — 작은 캡션입니다. 화면 가장자리에서도 선명도가 같아야 합니다.</p>
+    <p class="s10">10px — 한계 크기입니다. 빨강·파랑 색 번짐과 뭉침을 확인하세요.</p>
+    <p class="s12">|||||||||||||||||||| · IIIIIIIIIIIIIIII · 1111111111111111</p>` },
+  { name:'움직임', group:'주사율·잔상', note:'저속·중속·고속 블록의 움직임이 일정한지, 꼬리 잔상과 끊김이 있는지 보세요.', short:'스크롤 잔상·프레임 끊김', cls:'motion-test', html:`
+    <div class="motion-lane"><div class="motion-runner"><span class="runner-block"></span><b>SLOW</b></div></div>
+    <div class="motion-lane"><div class="motion-runner"><span class="runner-block"></span><b>MID</b></div></div>
+    <div class="motion-lane"><div class="motion-runner"><span class="runner-block"></span><b>FAST</b></div></div>` }
+];
+
+const mobileManualChecks = [
+  { id:'touch', name:'멀티터치 · 가장자리 제스처', detail:'두 손가락 확대·축소, 키보드 타이핑, 화면 모서리와 뒤로가기 제스처를 실제 앱에서 확인합니다.' },
+  { id:'brightness', name:'최소·최대 밝기 · 자동 밝기', detail:'어두운 방과 야외에서 밝기를 끝까지 바꾸며 깜빡임, 색 틀어짐과 급격한 단계 변화를 확인합니다.' },
+  { id:'refresh', name:'60·90·120Hz · 가변 주사율', detail:'기기 설정의 주사율 모드를 바꾸고 스크롤 부드러움, 발열과 배터리 소모를 비교합니다.' },
+  { id:'rotation', name:'세로·가로 회전 · 노치 안전영역', detail:'브라우저와 영상 앱을 회전해 카메라 홀, 라운드 코너, 홈 인디케이터 주변이 잘리지 않는지 봅니다.' },
+  { id:'physical', name:'보호필름 · 스크래치 · 패널 들뜸', detail:'필름의 먼지·기포와 실제 패널 불량을 구분하고 프레임 틈, 들뜸, 압력 자국을 확인합니다.' },
+  { id:'policy', name:'반품 · 번인 · 보증 조건', detail:'불량화소와 OLED 번인 기준, 초기불량 기간, 침수 라벨과 보증 시작일을 주문 화면·판매자 답변으로 남깁니다.' }
+];
+
+const suites = {
+  desktop:{
+    label:'PC 모니터', reportTitle:'PC 모니터 검수 결과', steps:desktopSteps, manual:desktopManualChecks,
+    eyebrow:'Desktop display acceptance / 2026', title:'받자마자,<br>화면부터 끝까지.',
+    lead:`불량화소만 보고 끝내지 마세요. 화면 ${desktopSteps.length}단계와 포트·전원·물리 상태를 기록하고, 반품 기한의 절반 전에 판단하세요.`,
+    visualHeading:'픽셀에서 움직임까지,<br>보이는 문제를 찾습니다.',
+    visualCopy:'각 화면에서 <strong>정상</strong> 또는 <strong>문제 발견</strong>을 기록하세요. 안내 패널은 4초 뒤 사라지며 화면을 누르거나 <kbd>H</kbd>로 다시 표시할 수 있습니다.',
+    manualHeading:'브라우저 밖에서<br>여섯 가지를 더 봅니다.',
+    manualCopy:'화면이 정상이어도 케이블·포트·전원·외관 문제는 반품 사유가 됩니다. 연결을 바꿔 가며 하나씩 확인하세요.',
+    controls:'<kbd>→</kbd> <kbd>Space</kbd> 다음 &nbsp; <kbd>←</kbd> 이전 &nbsp; <kbd>P</kbd> 정상 &nbsp; <kbd>F</kbd> 문제 &nbsp; <kbd>H</kbd> 안내 &nbsp; <kbd>Esc</kbd> 종료',
+    finePrint:'<strong>검사 전:</strong> 패널을 20분 정도 켜 두고 브라우저 줌을 100%로 맞춘 뒤 HDR·True Tone·Night Shift 같은 자동 색상 보정을 끄세요. <strong>측정 한계:</strong> 주사율은 브라우저 렌더링 간격의 근사값이므로 OS 표시 설정과 함께 확인해야 합니다. 빛샘은 어두운 방에서 실제 눈으로 판단하세요.'
+  },
+  mobile:{
+    label:'모바일 화면', reportTitle:'모바일 화면 검수 결과', steps:mobileSteps, manual:mobileManualChecks,
+    eyebrow:'Mobile display acceptance / 2026', title:'손안의 화면도,<br>가장자리까지.',
+    lead:`검사할 휴대폰·태블릿에서 이 페이지를 여세요. OLED 저계조, 노치와 터치 격자를 포함한 ${mobileSteps.length}단계 결과를 PC 모드와 따로 저장합니다.`,
+    visualHeading:'OLED 저계조부터<br>터치 사각까지 봅니다.',
+    visualCopy:'실제 검사할 모바일 기기에서 실행하세요. 화면을 눌러 안내를 다시 띄우고 <strong>정상</strong> 또는 <strong>문제</strong>를 기록할 수 있습니다.',
+    manualHeading:'밝기·회전·보증까지<br>여섯 가지를 더 봅니다.',
+    manualCopy:'화면 패턴만으로 확인할 수 없는 터치 제스처, 가변 주사율, 보호필름과 보증 조건을 실제 앱과 설정에서 확인하세요.',
+    controls:'화면의 <kbd>정상</kbd> <kbd>문제</kbd> 버튼으로 기록 &nbsp;·&nbsp; 화면을 누르면 안내 표시 &nbsp;·&nbsp; 기기를 가로로 돌려도 결과 유지',
+    finePrint:'<strong>검사 전:</strong> 화면을 닦고 보호필름의 먼지·기포와 패널 불량을 먼저 구분하세요. 자동 밝기·색상 보정·블루라이트 필터를 끄고 기본 색상 모드에서 시작합니다. <strong>중요:</strong> PC에서 모바일 모드를 선택하면 미리보기일 뿐이며, 터치와 안전영역 검사는 반드시 실제 휴대폰·태블릿에서 실행해야 합니다.'
+  }
+};
+
+const localePacks = {
+  ko:{ name:'한국어', locale:'ko-KR' },
+  en:{
+    name:'English', locale:'en-US',
+    ui:{
+      title:'Display Acceptance Tool — Monitor Check', skip:'Skip to content', language:'Select language', deviceSwitch:'Select a display to test', desktop:'PC monitor', mobile:'Mobile', privacy:'No install · No tracking · Local storage',
+      launch:'Display test progress', progress:'Display test progress', diagnostics:'Automatic browser diagnostics', refreshLabel:'Browser-estimated refresh rate', refreshNote:'Approximation while this tab is active.', remeasure:'Measure again', measuring:'Measuring…', pixelRatio:'Pixel ratio', pixelRatioNote:'A value above 1.0 means HiDPI scaling is active.',
+      decisionHeading:'Decide halfway,<br>not on the deadline.', decisionCopy:'Enter the confirmed delivery and return-deadline dates to calculate a safer midpoint. Save screenshots of the policy and order page.', scheduleTitle:'Return schedule', scheduleIntro:'Dates stay only in this browser and are never sent to a server.', received:'Product received', deadline:'Confirmed return deadline', decisionDate:'Recommended final decision date', enterDate:'Enter both dates', datePriority:'The seller’s stated deadline always takes priority.', dateOrder:'Check the date order', dateAfter:'The return deadline must be later than the delivery date.', daysLeft:n => `About ${n} day${n === 1 ? '' : 's'} remain until the entered deadline. The seller’s date takes priority.`, daysOver:n => `The entered deadline passed ${n} day${n === 1 ? '' : 's'} ago.`,
+      copy:'Copy report', reset:'Reset records', resetAgain:'Press again to reset', footer:'All test records are stored only in this browser’s localStorage.', pending:'Not checked', pass:'Pass', issue:'Issue', na:'N/A', result:'result',
+      start:'Start fullscreen test', continue:'Continue display test', replay:'Review display test', duration:'About 5 min · results stay only in this browser', summary:(p,i,n) => `${p} pass · ${i} issue · ${n} unchecked`,
+      verdictIssue:n => `${n} ISSUE${n === 1 ? '' : 'S'} FOUND`, issueTitle:'An issue was found.', issueCopy:'Save photos, video and connection details, then confirm the seller’s criteria before the return deadline.', completeTitle:'All checks passed.', completeCopy:'Use it for a few days, then recheck heat and newly visible pixel defects before the final decision.', screenTitle:'The display test is complete.', screenCopy:n => `Finish ${n} hardware check${n === 1 ? '' : 's'} to complete the report.`, remaining:n => `${n} item${n === 1 ? '' : 's'} remaining.`, openTitle:'Not enough evidence yet.', progressCopy:'Finish the unchecked items and review any reported issues.', openCopy:'Record display and hardware results to see remaining items and issues here.',
+      fullscreenSupported:'Supported', fullscreenLimited:'Limited', portrait:'Portrait', landscape:'Landscape', mobileResolution:'Estimated device screen pixels', mobileResolutionNote:'Browser screen size × pixel ratio; this can differ from the manufacturer’s specification.', orientation:'Current orientation', orientationNote:'Results persist when the device rotates.', desktopResolution:'Estimated output resolution', desktopResolutionNote:'CSS screen size × pixel ratio. Confirm native panel resolution in OS settings.', fullscreenApi:'Fullscreen API', fullscreenNote:'The test still fills the browser area on unsupported devices.',
+      keyboard:'KEYBOARD', touchControls:'TOUCH CONTROLS', testAria:label => `${label} fullscreen test`, previous:'Previous screen', next:'Next screen', passButton:'Pass · P', issueButton:'Issue · F', hint:'Instructions hide after 4 seconds · tap the screen to show them', touchGrid:'Touch coverage grid', touchCount:n => `${n} / 216 cells covered · mark an issue if an area does not respond.`,
+      switched:label => `Switched to ${label} test.`, browserFallback:'Started the test inside the browser area.', copied:'The test report was copied to the clipboard.', resetPrompt:'Press reset once more to erase these records.', resetDone:label => `${label} records were reset.`,
+      reportTime:'Recorded', reportScreen:'Estimated screen', reportRefresh:'refresh', reportDisplay:'Display test', reportHardware:'Hardware checks', reportDisplayIssues:'Display issues', reportHardwareIssues:'Hardware issues', reportReceived:'Received', reportDeadline:'Return deadline', none:'None', notEntered:'Not entered', autoBoundary:'<strong>AUTO</strong> Browser signals and touch coverage are measured automatically. Physical dead pixels, bleed, mura and ghosting still require your eyes or an external camera.',frameStable:j=>`Frame delivery looks stable · ${j}% timing jitter. Optical defects still need visual confirmation.`,frameUnstable:j=>`Frame timing is unstable · ${j}% jitter. Close background work and measure again.`,touchAutoPass:'All touch cells responded. This touch-grid step was marked as passed automatically.',reportCaution:'Note: browser measurements are estimates. Confirm seller policy and OS display settings separately.'
+    },
+    desktop:{
+      suite:{label:'PC monitor',reportTitle:'PC Monitor Acceptance Report',eyebrow:'Desktop display acceptance / 2026',title:'Test the whole display,<br>right after unboxing.',lead:'Go beyond dead pixels. Record 14 display patterns plus ports, power and physical condition, then decide before half of the return window is gone.',visualHeading:'From pixels to motion,<br>find visible defects.',visualCopy:'Record <strong>Pass</strong> or <strong>Issue</strong> on every pattern. The panel hides after 4 seconds; tap the screen or press <kbd>H</kbd> to show it again.',manualHeading:'Check six more things<br>outside the browser.',manualCopy:'A clean panel can still have cable, port, power or physical defects. Change connections and check each item.',controls:'<kbd>→</kbd> <kbd>Space</kbd> next &nbsp; <kbd>←</kbd> previous &nbsp; <kbd>P</kbd> pass &nbsp; <kbd>F</kbd> issue &nbsp; <kbd>H</kbd> help &nbsp; <kbd>Esc</kbd> exit',finePrint:'<strong>Before testing:</strong> warm the panel for about 20 minutes, set browser zoom to 100%, and disable HDR, True Tone, Night Shift and similar corrections. <strong>Limit:</strong> refresh rate is a browser estimate. Judge backlight bleed by eye in a dark room.'},
+      steps:[['White','Dark or discolored pixels','Scan the entire screen closely for dark or discolored pixels.'],['Black','Bright pixels and edge bleed','Darken the room and inspect bright pixels and edge backlight bleed.'],['Red','R subpixel defects','Look for pixels that appear dark or different only on red.'],['Green','G subpixel defects','Look for pixels that appear dark or different only on green.'],['Blue','B subpixel defects','Look for pixels that appear dark or different only on blue.'],['Cyan','G+B combination defects','Inspect the green and blue subpixel combination.'],['Magenta','R+B combination defects','Inspect the red and blue subpixel combination.'],['Yellow','R+G combination defects','Inspect the red and green subpixel combination.'],['Gray 50%','Brightness and color uniformity','Check for blotches, brightness variation and localized tint.'],['Gray 25%','Dark-area uniformity','Check dark-area blotches, vertical bands and tint variation.'],['Gradient','Banding and broken tones','The transition from black to white should be smooth without stepped bands.'],['Grid','Geometry and edge focus','Lines should stay straight, sharp and even to every edge.'],['Text','Small-text clarity and fringing','Check small strokes and vertical lines for blur or color fringing.'],['Motion','Ghosting and overdrive','Compare trails and bright inverse ghosting across response-time settings.']],
+      manual:[['Native resolution · target Hz · cables','Confirm the purchased resolution and refresh rate in OS settings; test USB-C, DP and HDMI separately.'],['Actual USB-C PD power','Check adapter wattage in system power information and whether charging holds under load.'],['Every port · USB hub','Connect real peripherals to each video input and USB port; watch for recognition failures and dropouts.'],['Exterior · stand · accessories','Inspect scratches, panel lift, wobble, adjustment range and missing screws or cables.'],['Heat · noise · later recheck','After two hours, recheck heat, coil noise, image retention and newly visible pixel defects.'],['Return · warranty evidence','Save proof of the return clock, fees, pixel policy and warranty start date.']]
+    },
+    mobile:{
+      suite:{label:'Mobile display',reportTitle:'Mobile Display Acceptance Report',eyebrow:'Mobile display acceptance / 2026',title:'Test the screen<br>all the way to its edges.',lead:'Open this page on the phone or tablet being tested. Its 15 checks include OLED near-black, cutouts and a touch grid, saved separately from PC results.',visualHeading:'From OLED near-black<br>to touch dead zones.',visualCopy:'Run this on the actual mobile device. Tap to restore the instructions, then record <strong>Pass</strong> or <strong>Issue</strong>.',manualHeading:'Check brightness, rotation<br>and warranty too.',manualCopy:'Use real apps and settings to check gestures, variable refresh rate, screen protector and warranty items that patterns cannot reveal.',controls:'Use the on-screen <kbd>Pass</kbd> and <kbd>Issue</kbd> buttons &nbsp;·&nbsp; tap to show help &nbsp;·&nbsp; results persist after rotation',finePrint:'<strong>Before testing:</strong> clean the screen and separate protector dust or bubbles from panel defects. Disable auto brightness, color correction and blue-light filters. <strong>Important:</strong> PC mobile mode is only a preview; test touch and safe areas on the real phone or tablet.'},
+      steps:[['White','Dark pixels, stains and tint','Raise brightness and look for dark or discolored pixels and stains.'],['Black','Bright pixels, bleed and OLED black','Darken the room; inspect bright pixels, LCD bleed and OLED black.'],['Red','R subpixel defects','Look for pixels that appear dark or different only on red.'],['Green','G subpixel defects','Look for pixels that appear dark or different only on green.'],['Blue','B subpixel defects','Look for pixels that appear dark or different only on blue.'],['Cyan','G+B combination defects','Inspect the green and blue subpixel combination.'],['Magenta','R+B combination defects','Inspect the red and blue subpixel combination.'],['Yellow','R+G combination defects','Inspect the red and green subpixel combination.'],['Gray 5%','OLED mura and low-brightness tint','Lower brightness to 10–20%; inspect green/pink tint, bands and OLED mura.'],['Gray 50%','Uniformity, burn-in and retention','Check blotches, brightness variation, burn-in and retained images.'],['Gradient','Banding and broken tones','The black-to-white transition should be smooth without steps or color breaks.'],['Edges · cutout','Clipping, rounded corners and camera hole','Confirm both guide lines reach all corners and around the camera or notch.'],['Touch grid','Touch gaps and edge gestures','Paint the whole screen with a finger; find cells and edges that do not respond.'],['Text','Small-text clarity and fringing','Check small strokes and vertical lines for blur or split colors.'],['Motion','Scroll ghosting and frame skips','Check whether slow, medium and fast blocks move evenly without trails or jumps.']],
+      manual:[['Multitouch · edge gestures','Test pinch zoom, keyboard typing, corners and back gestures in real apps.'],['Minimum · maximum · auto brightness','Move brightness through its full range indoors and outdoors; watch flicker, tint and abrupt steps.'],['60 · 90 · 120 Hz · variable refresh','Change device refresh modes and compare scrolling, heat and battery use.'],['Portrait · landscape · safe area','Rotate browser and video apps; inspect content around cutouts, corners and the home indicator.'],['Protector · scratches · panel lift','Separate protector dust and bubbles from defects; inspect frame gaps, lift and pressure marks.'],['Return · burn-in · warranty','Save evidence of pixel and OLED burn-in rules, initial-defect period and warranty start.']]
+    }
+  },
+  zh:{
+    name:'简体中文', locale:'zh-CN',
+    ui:{title:'屏幕验收工具 — Monitor Check',skip:'跳到正文',language:'选择语言',deviceSwitch:'选择要检测的屏幕',desktop:'电脑显示器',mobile:'移动设备',privacy:'无需安装 · 不跟踪 · 本地保存',launch:'屏幕检测进度',progress:'屏幕检测进度',diagnostics:'浏览器自动诊断',refreshLabel:'浏览器估算刷新率',refreshNote:'仅为当前标签页处于活动状态时的近似值。',remeasure:'重新测量',measuring:'测量中…',pixelRatio:'像素倍率',pixelRatioNote:'大于 1.0 表示正在使用 HiDPI 缩放。',decisionHeading:'不要等到截止日，<br>在中点前决定。',decisionCopy:'输入确认的收货日和退货截止日，计算更安全的中间判断日，并保存政策和订单截图。',scheduleTitle:'退货时间表',scheduleIntro:'日期仅保存在此浏览器中，不会发送到服务器。',received:'收货日期',deadline:'确认的退货截止日',decisionDate:'建议最终决定日',enterDate:'请输入两个日期',datePriority:'卖家公布的截止日始终优先。',dateOrder:'请检查日期顺序',dateAfter:'退货截止日必须晚于收货日。',daysLeft:n=>`距输入的截止日约 ${n} 天。以卖家日期为准。`,daysOver:n=>`输入的截止日已过去 ${n} 天。`,copy:'复制结果',reset:'重置记录',resetAgain:'再次按下以重置',footer:'所有检测记录仅保存在此浏览器的 localStorage 中。',pending:'未检查',pass:'正常',issue:'问题',na:'不适用',result:'结果',start:'开始全屏检测',continue:'继续屏幕检测',replay:'重新查看屏幕检测',duration:'约 5 分钟 · 结果仅保存在此浏览器',summary:(p,i,n)=>`${p} 正常 · ${i} 问题 · ${n} 未检查`,verdictIssue:n=>`发现 ${n} 个问题`,issueTitle:'发现问题。',issueCopy:'保留照片、视频和连接条件，并在退货期限前确认卖家的判定标准。',completeTitle:'所有检查均正常。',completeCopy:'使用几天后再次检查发热和新出现的坏点。',screenTitle:'屏幕检测已完成。',screenCopy:n=>`再完成 ${n} 项设备检查即可整理最终结果。`,remaining:n=>`还剩 ${n} 项。`,openTitle:'目前还无法判断。',progressCopy:'完成未检查项目并复核所有问题。',openCopy:'记录屏幕和设备结果后，这里会汇总剩余项目与问题。',fullscreenSupported:'支持',fullscreenLimited:'受限',portrait:'竖屏',landscape:'横屏',mobileResolution:'估算设备屏幕像素',mobileResolutionNote:'浏览器屏幕尺寸 × 像素倍率，可能与厂商规格不同。',orientation:'当前方向',orientationNote:'旋转设备后记录仍会保留。',desktopResolution:'估算输出分辨率',desktopResolutionNote:'CSS 屏幕尺寸 × 像素倍率，请在系统设置中确认原生分辨率。',fullscreenApi:'全屏 API',fullscreenNote:'不支持时仍会填满浏览器区域。',keyboard:'键盘',touchControls:'触控操作',testAria:l=>`${l} 全屏检测`,previous:'上一屏',next:'下一屏',passButton:'正常 · P',issueButton:'问题 · F',hint:'说明将在 4 秒后隐藏 · 点击屏幕再次显示',touchGrid:'触控覆盖网格',touchCount:n=>`已覆盖 ${n} / 216 格 · 无响应区域请记录为问题。`,switched:l=>`已切换到${l}检测。`,browserFallback:'已在浏览器区域内开始检测。',copied:'检测结果已复制到剪贴板。',resetPrompt:'再按一次重置即可删除这些记录。',resetDone:l=>`${l}记录已重置。`,reportTime:'记录时间',reportScreen:'估算屏幕',reportRefresh:'刷新率',reportDisplay:'屏幕检测',reportHardware:'设备检查',reportDisplayIssues:'屏幕问题',reportHardwareIssues:'设备问题',reportReceived:'收货日',reportDeadline:'退货截止日',none:'无',notEntered:'未输入',autoBoundary:'<strong>AUTO</strong> 浏览器信号和触控覆盖会自动测量。物理坏点、漏光、mura 和拖影仍需肉眼或外部相机。',frameStable:j=>`帧传输稳定 · 时序抖动 ${j}%。光学缺陷仍需目视确认。`,frameUnstable:j=>`帧时序不稳定 · 抖动 ${j}%。关闭后台任务后重测。`,touchAutoPass:'所有触控网格均有响应，已自动标记为正常。',reportCaution:'注意：浏览器测量为估算值，请另行确认卖家政策和系统显示设置。'},
+    desktop:{suite:{label:'电脑显示器',reportTitle:'电脑显示器验收结果',eyebrow:'Desktop display acceptance / 2026',title:'开箱后，<br>把整块屏幕查到底。',lead:'不要只看坏点。记录 14 个屏幕图案以及接口、电源和外观，在退货期过半前做决定。',visualHeading:'从像素到运动，<br>发现可见缺陷。',visualCopy:'每个图案记录<strong>正常</strong>或<strong>问题</strong>。说明面板 4 秒后隐藏，点击屏幕或按 <kbd>H</kbd> 可再次显示。',manualHeading:'浏览器之外，<br>再检查六项。',manualCopy:'屏幕正常也可能存在线缆、接口、电源或外观问题，请更换连接逐项确认。',controls:'<kbd>→</kbd> <kbd>Space</kbd> 下一屏 &nbsp; <kbd>←</kbd> 上一屏 &nbsp; <kbd>P</kbd> 正常 &nbsp; <kbd>F</kbd> 问题 &nbsp; <kbd>H</kbd> 说明 &nbsp; <kbd>Esc</kbd> 退出',finePrint:'<strong>检测前：</strong>预热约 20 分钟，浏览器缩放设为 100%，关闭 HDR、True Tone、Night Shift 等校正。<strong>限制：</strong>刷新率是浏览器估算值；漏光请在暗室中用肉眼判断。'},steps:[['白色','暗点与异色像素','近距离扫描整个屏幕，寻找黑色或异色像素。'],['黑色','亮点与边缘漏光','关灯检查亮点和边缘背光漏光。'],['红色','R 子像素缺陷','寻找只在红色画面中异常的像素。'],['绿色','G 子像素缺陷','寻找只在绿色画面中异常的像素。'],['蓝色','B 子像素缺陷','寻找只在蓝色画面中异常的像素。'],['青色','G+B 组合缺陷','检查绿色与蓝色子像素组合。'],['品红','R+B 组合缺陷','检查红色与蓝色子像素组合。'],['黄色','R+G 组合缺陷','检查红色与绿色子像素组合。'],['50% 灰','亮度与色彩均匀度','检查污斑、亮度差和局部偏色。'],['25% 灰','暗部均匀度','检查暗部污斑、竖条和偏色。'],['渐变','色阶断层','黑到白应平滑，没有阶梯状条带。'],['网格','几何与边缘清晰度','直线应笔直，直到边缘都保持清晰均匀。'],['文字','小字清晰度与彩边','检查细笔画、竖线是否模糊或出现彩边。'],['运动','拖影与过驱','比较响应速度设置下的拖影和亮色反向残影。']],manual:[['原生分辨率 · 目标刷新率 · 线缆','在系统设置确认规格，并分别测试 USB-C、DP 和 HDMI。'],['USB-C PD 实际功率','在系统电源信息中确认瓦数和高负载充电维持情况。'],['所有接口 · USB 集线器','连接真实外设，检查识别失败和断连。'],['外观 · 支架 · 配件','检查划痕、面板翘起、晃动、调节范围和缺件。'],['发热 · 噪声 · 稍后复查','使用两小时后复查发热、啸叫、残影和新坏点。'],['退货 · 保修凭证','保存退货期限、费用、坏点政策和保修起始日证据。']]},
+    mobile:{suite:{label:'移动设备屏幕',reportTitle:'移动设备屏幕验收结果',eyebrow:'Mobile display acceptance / 2026',title:'掌中屏幕，<br>边缘也要查清。',lead:'请在要检测的手机或平板上打开本页。15 项检测包含 OLED 暗灰、挖孔/刘海和触控网格，与电脑结果分开保存。',visualHeading:'从 OLED 暗灰<br>到触控死区。',visualCopy:'请在真实移动设备上运行。点击可恢复说明，并记录<strong>正常</strong>或<strong>问题</strong>。',manualHeading:'亮度、旋转、保修，<br>再检查六项。',manualCopy:'在真实应用和设置中检查图案无法发现的手势、可变刷新率、保护膜和保修。',controls:'使用屏幕上的 <kbd>正常</kbd> 与 <kbd>问题</kbd> 按钮 &nbsp;·&nbsp; 点击显示说明 &nbsp;·&nbsp; 旋转后记录保留',finePrint:'<strong>检测前：</strong>清洁屏幕，区分保护膜灰尘/气泡和面板缺陷，关闭自动亮度、色彩校正和护眼模式。<strong>重要：</strong>电脑上的移动模式只是预览；触控和安全区域必须在真实设备上测试。'},steps:[['白色','暗点、污渍与偏色','提高亮度，寻找暗点、异色像素和污渍。'],['黑色','亮点、漏光与 OLED 黑色','关灯检查亮点、LCD 漏光和 OLED 黑色。'],['红色','R 子像素缺陷','寻找只在红色画面中异常的像素。'],['绿色','G 子像素缺陷','寻找只在绿色画面中异常的像素。'],['蓝色','B 子像素缺陷','寻找只在蓝色画面中异常的像素。'],['青色','G+B 组合缺陷','检查绿色与蓝色子像素组合。'],['品红','R+B 组合缺陷','检查红色与蓝色子像素组合。'],['黄色','R+G 组合缺陷','检查红色与绿色子像素组合。'],['5% 灰','OLED 均匀性与暗亮偏色','亮度降至 10–20%，检查绿/粉偏色、竖条和 OLED mura。'],['50% 灰','均匀度、烧屏与残影','检查污斑、亮度差、烧屏和图像残留。'],['渐变','色阶断层','黑到白应平滑，没有阶梯或颜色断裂。'],['边缘 · 挖孔','裁切、圆角与相机孔','确认双线到达四角和相机/刘海周围。'],['触控网格','触控死区与边缘手势','用手指涂满屏幕，寻找无响应格和边缘。'],['文字','小字清晰度与彩边','检查小笔画是否模糊或颜色分离。'],['运动','滚动拖影与掉帧','检查三种速度是否均匀，有无拖尾或跳动。']],manual:[['多点触控 · 边缘手势','在真实应用测试双指缩放、键盘、四角和返回手势。'],['最低 · 最高 · 自动亮度','在室内外调节完整亮度范围，观察闪烁、偏色和突变。'],['60 · 90 · 120 Hz · 可变刷新率','切换刷新模式，比较滚动、发热和耗电。'],['竖屏 · 横屏 · 安全区域','旋转浏览器和视频应用，检查挖孔、圆角和底部指示条。'],['保护膜 · 划痕 · 面板翘起','区分保护膜灰尘气泡，检查缝隙、翘起和压痕。'],['退货 · 烧屏 · 保修','保存坏点/烧屏规则、初期故障期限和保修日期证据。']]}
+  },
+  es:{
+    name:'Español',locale:'es-ES',
+    ui:{title:'Herramienta de revisión de pantallas — Monitor Check',skip:'Saltar al contenido',language:'Seleccionar idioma',deviceSwitch:'Selecciona la pantalla',desktop:'Monitor PC',mobile:'Móvil',privacy:'Sin instalación · Sin rastreo · Guardado local',launch:'Progreso de la prueba',progress:'Progreso de la prueba',diagnostics:'Diagnóstico automático del navegador',refreshLabel:'Frecuencia estimada por el navegador',refreshNote:'Aproximación con esta pestaña activa.',remeasure:'Medir de nuevo',measuring:'Midiendo…',pixelRatio:'Escala de píxeles',pixelRatioNote:'Más de 1,0 indica escalado HiDPI.',decisionHeading:'Decide a mitad del plazo,<br>no el último día.',decisionCopy:'Introduce la entrega y el límite de devolución confirmados para calcular un punto medio seguro. Guarda capturas de la política.',scheduleTitle:'Calendario de devolución',scheduleIntro:'Las fechas quedan solo en este navegador.',received:'Fecha de recepción',deadline:'Límite de devolución confirmado',decisionDate:'Fecha recomendada para decidir',enterDate:'Introduce ambas fechas',datePriority:'Siempre prevalece la fecha indicada por el vendedor.',dateOrder:'Revisa el orden de las fechas',dateAfter:'El límite debe ser posterior a la recepción.',daysLeft:n=>`Quedan unos ${n} días hasta el límite introducido.`,daysOver:n=>`El límite introducido pasó hace ${n} días.`,copy:'Copiar informe',reset:'Borrar registros',resetAgain:'Pulsa de nuevo para borrar',footer:'Todos los resultados se guardan solo en localStorage de este navegador.',pending:'Sin revisar',pass:'Correcto',issue:'Problema',na:'N/A',result:'resultado',start:'Iniciar prueba a pantalla completa',continue:'Continuar prueba',replay:'Revisar prueba',duration:'Unos 5 min · solo se guarda en este navegador',summary:(p,i,n)=>`${p} correctos · ${i} problemas · ${n} pendientes`,verdictIssue:n=>`${n} PROBLEMA${n===1?'':'S'}`,issueTitle:'Se encontró un problema.',issueCopy:'Guarda fotos, vídeo y condiciones de conexión; confirma los criterios antes del plazo.',completeTitle:'Todas las comprobaciones son correctas.',completeCopy:'Tras unos días, revisa de nuevo calor y nuevos píxeles defectuosos.',screenTitle:'La prueba de pantalla terminó.',screenCopy:n=>`Completa ${n} comprobaciones de equipo para cerrar el informe.`,remaining:n=>`Quedan ${n} elementos.`,openTitle:'Aún no hay datos suficientes.',progressCopy:'Termina lo pendiente y revisa los problemas.',openCopy:'Registra los resultados para reunir aquí pendientes y problemas.',fullscreenSupported:'Compatible',fullscreenLimited:'Limitado',portrait:'Vertical',landscape:'Horizontal',mobileResolution:'Píxeles estimados del dispositivo',mobileResolutionNote:'Tamaño de pantalla del navegador × escala; puede diferir de la ficha técnica.',orientation:'Orientación actual',orientationNote:'Los resultados se conservan al girar.',desktopResolution:'Resolución de salida estimada',desktopResolutionNote:'Tamaño CSS × escala. Confirma la resolución nativa en el sistema.',fullscreenApi:'API de pantalla completa',fullscreenNote:'Si no está disponible, la prueba ocupa el navegador.',keyboard:'TECLADO',touchControls:'CONTROLES TÁCTILES',testAria:l=>`Prueba completa de ${l}`,previous:'Pantalla anterior',next:'Pantalla siguiente',passButton:'Correcto · P',issueButton:'Problema · F',hint:'La ayuda se oculta en 4 segundos · toca para mostrarla',touchGrid:'Cuadrícula táctil',touchCount:n=>`${n} / 216 celdas cubiertas · marca problema si una zona no responde.`,switched:l=>`Cambiado a ${l}.`,browserFallback:'Prueba iniciada dentro del navegador.',copied:'Informe copiado al portapapeles.',resetPrompt:'Pulsa borrar otra vez para eliminar los registros.',resetDone:l=>`Se borraron los registros de ${l}.`,reportTime:'Registrado',reportScreen:'Pantalla estimada',reportRefresh:'frecuencia',reportDisplay:'Prueba de pantalla',reportHardware:'Comprobaciones de equipo',reportDisplayIssues:'Problemas de pantalla',reportHardwareIssues:'Problemas de equipo',reportReceived:'Recepción',reportDeadline:'Límite',none:'Ninguno',notEntered:'Sin introducir',autoBoundary:'<strong>AUTO</strong> Se miden automáticamente señales del navegador y cobertura táctil. Los píxeles muertos, fugas, mura y estelas físicas requieren inspección visual o cámara externa.',frameStable:j=>`Entrega de fotogramas estable · ${j}% de variación. Los defectos ópticos requieren inspección visual.`,frameUnstable:j=>`Tiempos de fotograma inestables · ${j}% de variación. Cierra tareas y vuelve a medir.`,touchAutoPass:'Todas las celdas táctiles respondieron. Este paso se marcó correcto automáticamente.',reportCaution:'Nota: las mediciones del navegador son estimadas. Confirma la política y los ajustes del sistema.'},
+    desktop:{suite:{label:'Monitor PC',reportTitle:'Informe de revisión del monitor',eyebrow:'Desktop display acceptance / 2026',title:'Revisa toda la pantalla<br>al desembalar.',lead:'No te limites a los píxeles muertos. Registra 14 patrones, puertos, alimentación y estado físico antes de que pase medio plazo.',visualHeading:'De píxeles a movimiento,<br>encuentra defectos visibles.',visualCopy:'Marca <strong>Correcto</strong> o <strong>Problema</strong> en cada patrón. La ayuda se oculta en 4 segundos; toca o pulsa <kbd>H</kbd>.',manualHeading:'Fuera del navegador,<br>revisa seis puntos más.',manualCopy:'Aunque el panel esté bien, puede haber fallos de cable, puertos, alimentación o carcasa.',controls:'<kbd>→</kbd> <kbd>Space</kbd> siguiente &nbsp; <kbd>←</kbd> anterior &nbsp; <kbd>P</kbd> correcto &nbsp; <kbd>F</kbd> problema &nbsp; <kbd>H</kbd> ayuda &nbsp; <kbd>Esc</kbd> salir',finePrint:'<strong>Antes:</strong> calienta el panel 20 minutos, usa zoom 100 % y desactiva HDR, True Tone y correcciones. <strong>Límite:</strong> la frecuencia es estimada; juzga las fugas de luz a ojo en una sala oscura.'},steps:[['Blanco','Píxeles oscuros o de otro color','Recorre toda la pantalla buscando píxeles oscuros o descoloridos.'],['Negro','Píxeles brillantes y fugas','Oscurece la sala y revisa puntos brillantes y fugas en bordes.'],['Rojo','Defectos de subpíxel R','Busca píxeles anómalos solo sobre rojo.'],['Verde','Defectos de subpíxel G','Busca píxeles anómalos solo sobre verde.'],['Azul','Defectos de subpíxel B','Busca píxeles anómalos solo sobre azul.'],['Cian','Defectos G+B','Revisa la combinación de subpíxeles verde y azul.'],['Magenta','Defectos R+B','Revisa la combinación de subpíxeles rojo y azul.'],['Amarillo','Defectos R+G','Revisa la combinación de subpíxeles rojo y verde.'],['Gris 50 %','Uniformidad de brillo y color','Busca manchas, variaciones de brillo y dominantes.'],['Gris 25 %','Uniformidad en sombras','Busca manchas oscuras, bandas verticales y dominantes.'],['Gradiente','Bandas y saltos tonales','La transición de negro a blanco debe ser suave.'],['Cuadrícula','Geometría y enfoque en bordes','Las líneas deben seguir rectas y nítidas hasta el borde.'],['Texto','Nitidez y franjas de color','Revisa trazos pequeños, líneas verticales y halos de color.'],['Movimiento','Estela y overdrive','Compara estelas y ghosting inverso entre ajustes.']],manual:[['Resolución nativa · Hz · cables','Confirma resolución y frecuencia; prueba USB-C, DP y HDMI.'],['Potencia USB-C PD real','Comprueba vatios y si mantiene la carga bajo trabajo intenso.'],['Todos los puertos · hub USB','Conecta periféricos y observa fallos de detección o cortes.'],['Exterior · soporte · accesorios','Revisa rayas, panel levantado, holgura, ajustes y piezas ausentes.'],['Calor · ruido · revisión posterior','Tras dos horas, revisa calor, zumbidos, retención y nuevos defectos.'],['Pruebas de devolución y garantía','Guarda plazos, costes, política de píxeles e inicio de garantía.']]},
+    mobile:{suite:{label:'Pantalla móvil',reportTitle:'Informe de pantalla móvil',eyebrow:'Mobile display acceptance / 2026',title:'Revisa también<br>cada borde de la pantalla.',lead:'Abre esta página en el móvil o tableta. Sus 15 pruebas incluyen gris oscuro OLED, recortes y cuadrícula táctil, separadas del PC.',visualHeading:'De grises OLED<br>a zonas táctiles muertas.',visualCopy:'Ejecuta la prueba en el dispositivo real. Toca para recuperar la ayuda y marca <strong>Correcto</strong> o <strong>Problema</strong>.',manualHeading:'Brillo, rotación y garantía:<br>seis puntos más.',manualCopy:'Usa aplicaciones y ajustes reales para comprobar gestos, frecuencia variable, protector y garantía.',controls:'Usa <kbd>Correcto</kbd> y <kbd>Problema</kbd> &nbsp;·&nbsp; toca para ver ayuda &nbsp;·&nbsp; los resultados sobreviven al giro',finePrint:'<strong>Antes:</strong> limpia la pantalla y distingue polvo o burbujas del protector. Desactiva brillo automático y filtros. <strong>Importante:</strong> el modo móvil en PC es solo una vista previa; prueba tacto y bordes en el dispositivo real.'},steps:[['Blanco','Puntos oscuros, manchas y tinte','Sube el brillo y busca píxeles oscuros, descoloridos y manchas.'],['Negro','Puntos brillantes, fugas y negro OLED','Oscurece la sala y revisa puntos, fuga LCD y negro OLED.'],['Rojo','Defectos de subpíxel R','Busca píxeles anómalos solo sobre rojo.'],['Verde','Defectos de subpíxel G','Busca píxeles anómalos solo sobre verde.'],['Azul','Defectos de subpíxel B','Busca píxeles anómalos solo sobre azul.'],['Cian','Defectos G+B','Revisa la combinación verde y azul.'],['Magenta','Defectos R+B','Revisa la combinación rojo y azul.'],['Amarillo','Defectos R+G','Revisa la combinación rojo y verde.'],['Gris 5 %','Mura OLED y tinte con poco brillo','Baja el brillo al 10–20 % y busca tintes, bandas y mura.'],['Gris 50 %','Uniformidad, quemado y retención','Busca manchas, variación, quemado y retención.'],['Gradiente','Bandas y saltos tonales','La transición debe ser suave, sin escalones ni cortes.'],['Bordes · recorte','Cortes, esquinas y cámara','Confirma que las líneas llegan a esquinas, cámara o notch.'],['Cuadrícula táctil','Zonas muertas y gestos de borde','Pinta toda la pantalla y busca celdas o bordes sin respuesta.'],['Texto','Nitidez y franjas de color','Revisa trazos pequeños, desenfoque y separación de color.'],['Movimiento','Estela y saltos de fotograma','Comprueba movimiento uniforme sin estelas ni saltos.']],manual:[['Multitáctil · gestos de borde','Prueba zoom, teclado, esquinas y gesto atrás en aplicaciones.'],['Brillo mínimo · máximo · automático','Recorre todo el brillo y observa parpadeo, tinte y saltos.'],['60 · 90 · 120 Hz · frecuencia variable','Cambia los modos y compara desplazamiento, calor y batería.'],['Vertical · horizontal · zona segura','Gira navegador y vídeo; revisa recortes, esquinas e indicador.'],['Protector · rayas · panel levantado','Distingue polvo y burbujas; revisa huecos y marcas.'],['Devolución · quemado · garantía','Guarda reglas, plazo inicial y fecha de garantía.']]}
+  },
+  hi:{
+    name:'हिन्दी',locale:'hi-IN',
+    ui:{title:'स्क्रीन जाँच उपकरण — Monitor Check',skip:'मुख्य सामग्री पर जाएँ',language:'भाषा चुनें',deviceSwitch:'जाँच के लिए स्क्रीन चुनें',desktop:'पीसी मॉनिटर',mobile:'मोबाइल',privacy:'इंस्टॉल नहीं · ट्रैकिंग नहीं · स्थानीय सेव',launch:'स्क्रीन जाँच प्रगति',progress:'स्क्रीन जाँच प्रगति',diagnostics:'ब्राउज़र स्वचालित निदान',refreshLabel:'ब्राउज़र-अनुमानित रिफ्रेश रेट',refreshNote:'सक्रिय टैब में अनुमानित मान।',remeasure:'फिर मापें',measuring:'माप रहा है…',pixelRatio:'पिक्सेल अनुपात',pixelRatioNote:'1.0 से अधिक पर HiDPI स्केलिंग सक्रिय है।',decisionHeading:'अंतिम दिन नहीं,<br>आधी अवधि में निर्णय लें।',decisionCopy:'पुष्ट प्राप्ति और वापसी तिथि डालकर सुरक्षित मध्य तिथि निकालें। नीति और ऑर्डर के स्क्रीनशॉट रखें।',scheduleTitle:'वापसी समय-सारिणी',scheduleIntro:'तिथियाँ केवल इसी ब्राउज़र में रहती हैं।',received:'उत्पाद प्राप्ति',deadline:'पुष्ट वापसी समय-सीमा',decisionDate:'सुझाई गई अंतिम निर्णय तिथि',enterDate:'दोनों तिथियाँ डालें',datePriority:'विक्रेता की घोषित तिथि हमेशा प्राथमिक है।',dateOrder:'तिथियों का क्रम जाँचें',dateAfter:'वापसी तिथि प्राप्ति के बाद होनी चाहिए।',daysLeft:n=>`दर्ज समय-सीमा तक लगभग ${n} दिन शेष हैं।`,daysOver:n=>`दर्ज समय-सीमा ${n} दिन पहले बीत गई।`,copy:'रिपोर्ट कॉपी करें',reset:'रिकॉर्ड मिटाएँ',resetAgain:'मिटाने के लिए फिर दबाएँ',footer:'सभी जाँच रिकॉर्ड केवल इस ब्राउज़र के localStorage में रहते हैं।',pending:'जाँचा नहीं',pass:'सही',issue:'समस्या',na:'लागू नहीं',result:'परिणाम',start:'फुलस्क्रीन जाँच शुरू करें',continue:'स्क्रीन जाँच जारी रखें',replay:'स्क्रीन जाँच फिर देखें',duration:'लगभग 5 मिनट · परिणाम इसी ब्राउज़र में',summary:(p,i,n)=>`${p} सही · ${i} समस्या · ${n} बाकी`,verdictIssue:n=>`${n} समस्या मिली`,issueTitle:'समस्या मिली है।',issueCopy:'फोटो, वीडियो और कनेक्शन विवरण रखें तथा समय-सीमा से पहले मानदंड पूछें।',completeTitle:'सभी जाँच सही हैं।',completeCopy:'कुछ दिन बाद गर्मी और नए पिक्सेल दोष फिर जाँचें।',screenTitle:'स्क्रीन जाँच पूरी है।',screenCopy:n=>`रिपोर्ट पूरी करने के लिए ${n} उपकरण जाँच बाकी हैं।`,remaining:n=>`${n} आइटम बाकी हैं।`,openTitle:'अभी निर्णय के लिए पर्याप्त डेटा नहीं।',progressCopy:'बाकी आइटम पूरे करें और समस्याएँ देखें।',openCopy:'स्क्रीन और उपकरण परिणाम यहाँ संक्षेप में दिखेंगे।',fullscreenSupported:'समर्थित',fullscreenLimited:'सीमित',portrait:'पोर्ट्रेट',landscape:'लैंडस्केप',mobileResolution:'अनुमानित डिवाइस स्क्रीन पिक्सेल',mobileResolutionNote:'ब्राउज़र स्क्रीन आकार × पिक्सेल अनुपात; निर्माता विनिर्देश अलग हो सकता है।',orientation:'वर्तमान दिशा',orientationNote:'डिवाइस घुमाने पर रिकॉर्ड बने रहते हैं।',desktopResolution:'अनुमानित आउटपुट रिज़ॉल्यूशन',desktopResolutionNote:'CSS आकार × पिक्सेल अनुपात। मूल रिज़ॉल्यूशन OS में जाँचें।',fullscreenApi:'फुलस्क्रीन API',fullscreenNote:'असमर्थित होने पर भी जाँच ब्राउज़र क्षेत्र भरती है।',keyboard:'कीबोर्ड',touchControls:'टच नियंत्रण',testAria:l=>`${l} फुलस्क्रीन जाँच`,previous:'पिछली स्क्रीन',next:'अगली स्क्रीन',passButton:'सही · P',issueButton:'समस्या · F',hint:'निर्देश 4 सेकंड में छिपेंगे · दिखाने के लिए स्क्रीन छुएँ',touchGrid:'टच कवरेज ग्रिड',touchCount:n=>`${n} / 216 खाने कवर · प्रतिक्रिया न मिले तो समस्या दर्ज करें।`,switched:l=>`${l} जाँच चुनी गई।`,browserFallback:'जाँच ब्राउज़र क्षेत्र में शुरू हुई।',copied:'रिपोर्ट क्लिपबोर्ड पर कॉपी हुई।',resetPrompt:'रिकॉर्ड मिटाने के लिए फिर से दबाएँ।',resetDone:l=>`${l} के रिकॉर्ड मिटा दिए गए।`,reportTime:'रिकॉर्ड समय',reportScreen:'अनुमानित स्क्रीन',reportRefresh:'रिफ्रेश',reportDisplay:'स्क्रीन जाँच',reportHardware:'उपकरण जाँच',reportDisplayIssues:'स्क्रीन समस्याएँ',reportHardwareIssues:'उपकरण समस्याएँ',reportReceived:'प्राप्ति',reportDeadline:'वापसी सीमा',none:'कोई नहीं',notEntered:'दर्ज नहीं',autoBoundary:'<strong>AUTO</strong> ब्राउज़र संकेत और टच कवरेज अपने-आप मापे जाते हैं। भौतिक डेड पिक्सेल, लाइट लीकेज, मुरा और घोस्टिंग के लिए आँख या बाहरी कैमरा चाहिए।',frameStable:j=>`फ्रेम डिलीवरी स्थिर · ${j}% टाइमिंग अंतर। ऑप्टिकल दोष आँख से जाँचें।`,frameUnstable:j=>`फ्रेम टाइमिंग अस्थिर · ${j}% अंतर। पृष्ठभूमि काम बंद कर फिर मापें।`,touchAutoPass:'सभी टच खाने प्रतिक्रिया दे रहे हैं। यह चरण अपने-आप सही दर्ज हुआ।',reportCaution:'नोट: ब्राउज़र माप अनुमान हैं। विक्रेता नीति और OS सेटिंग अलग से जाँचें।'},
+    desktop:{suite:{label:'पीसी मॉनिटर',reportTitle:'पीसी मॉनिटर जाँच रिपोर्ट',eyebrow:'Desktop display acceptance / 2026',title:'डिब्बा खोलते ही,<br>पूरी स्क्रीन जाँचें।',lead:'सिर्फ डेड पिक्सेल नहीं। 14 स्क्रीन पैटर्न, पोर्ट, पावर और बाहरी हालत दर्ज करें और आधी वापसी अवधि से पहले निर्णय लें।',visualHeading:'पिक्सेल से गति तक,<br>दिखने वाले दोष खोजें।',visualCopy:'हर पैटर्न पर <strong>सही</strong> या <strong>समस्या</strong> दर्ज करें। पैनल 4 सेकंड में छिपता है; स्क्रीन छुएँ या <kbd>H</kbd> दबाएँ।',manualHeading:'ब्राउज़र के बाहर<br>छह और जाँच।',manualCopy:'सही पैनल में भी केबल, पोर्ट, पावर या बाहरी दोष हो सकते हैं।',controls:'<kbd>→</kbd> <kbd>Space</kbd> अगला &nbsp; <kbd>←</kbd> पिछला &nbsp; <kbd>P</kbd> सही &nbsp; <kbd>F</kbd> समस्या &nbsp; <kbd>H</kbd> सहायता &nbsp; <kbd>Esc</kbd> बाहर',finePrint:'<strong>पहले:</strong> पैनल को 20 मिनट गर्म करें, ज़ूम 100% रखें और HDR/रंग सुधार बंद करें। <strong>सीमा:</strong> रिफ्रेश रेट अनुमानित है; अँधेरे कमरे में बैकलाइट रिसाव आँख से देखें।'},steps:[['सफेद','गहरे या बदरंग पिक्सेल','पूरी स्क्रीन पर गहरे या अलग रंग के पिक्सेल खोजें।'],['काला','चमकीले पिक्सेल और किनारे का रिसाव','कमरा अँधेरा करके चमकीले पिक्सेल व रिसाव देखें।'],['लाल','R सबपिक्सेल दोष','केवल लाल पर असामान्य पिक्सेल खोजें।'],['हरा','G सबपिक्सेल दोष','केवल हरे पर असामान्य पिक्सेल खोजें।'],['नीला','B सबपिक्सेल दोष','केवल नीले पर असामान्य पिक्सेल खोजें।'],['सियान','G+B संयोजन दोष','हरे और नीले सबपिक्सेल का संयोजन जाँचें।'],['मैजेंटा','R+B संयोजन दोष','लाल और नीले सबपिक्सेल का संयोजन जाँचें।'],['पीला','R+G संयोजन दोष','लाल और हरे सबपिक्सेल का संयोजन जाँचें।'],['50% ग्रे','चमक और रंग समानता','धब्बे, चमक अंतर और रंग झुकाव देखें।'],['25% ग्रे','गहरे भाग की समानता','गहरे धब्बे, खड़ी पट्टियाँ और रंग अंतर देखें।'],['ग्रेडिएंट','बैंडिंग और टूटी टोन','काले से सफेद बदलाव बिना सीढ़ीदार पट्टी के सहज हो।'],['ग्रिड','ज्यामिति और किनारे का फोकस','रेखाएँ किनारों तक सीधी और साफ रहें।'],['टेक्स्ट','छोटे अक्षर और रंग किनारा','छोटे स्ट्रोक में धुंधलापन या रंग किनारा देखें।'],['गति','घोस्टिंग और ओवरड्राइव','प्रतिक्रिया सेटिंग में ट्रेल और उल्टा घोस्टिंग तुलना करें।']],manual:[['मूल रिज़ॉल्यूशन · Hz · केबल','OS में विनिर्देश मिलाएँ; USB-C, DP और HDMI अलग जाँचें।'],['वास्तविक USB-C PD पावर','सिस्टम पावर में वाट और लोड पर चार्ज जाँचें।'],['सभी पोर्ट · USB हब','असली डिवाइस जोड़कर पहचान और कटाव देखें।'],['बाहरी हालत · स्टैंड · सामान','खरोंच, उठा पैनल, ढीलापन, समायोजन और गायब सामान देखें।'],['गर्मी · शोर · बाद की जाँच','दो घंटे बाद गर्मी, आवाज़, रिटेंशन और नए दोष देखें।'],['वापसी · वारंटी प्रमाण','समय-सीमा, शुल्क, पिक्सेल नीति और वारंटी तिथि सहेजें।']]},
+    mobile:{suite:{label:'मोबाइल स्क्रीन',reportTitle:'मोबाइल स्क्रीन जाँच रिपोर्ट',eyebrow:'Mobile display acceptance / 2026',title:'हाथ की स्क्रीन,<br>हर किनारे तक जाँचें।',lead:'जाँचे जाने वाले फोन या टैबलेट पर यह पेज खोलें। 15 जाँच में OLED लो-ग्रे, कटआउट और टच ग्रिड हैं; पीसी परिणाम अलग रहते हैं।',visualHeading:'OLED लो-ग्रे से<br>टच डेड ज़ोन तक।',visualCopy:'असली मोबाइल पर चलाएँ। निर्देश लौटाने के लिए छुएँ, फिर <strong>सही</strong> या <strong>समस्या</strong> दर्ज करें।',manualHeading:'चमक, घुमाव, वारंटी:<br>छह और जाँच।',manualCopy:'असली ऐप और सेटिंग में जेस्चर, बदलता रिफ्रेश, प्रोटेक्टर और वारंटी जाँचें।',controls:'स्क्रीन के <kbd>सही</kbd> और <kbd>समस्या</kbd> बटन &nbsp;·&nbsp; सहायता के लिए छुएँ &nbsp;·&nbsp; घुमाने पर रिकॉर्ड सुरक्षित',finePrint:'<strong>पहले:</strong> स्क्रीन साफ करें और प्रोटेक्टर की धूल/बुलबुले अलग पहचानें। ऑटो ब्राइटनेस और रंग फ़िल्टर बंद करें। <strong>महत्वपूर्ण:</strong> पीसी का मोबाइल मोड केवल पूर्वावलोकन है; टच और सुरक्षित क्षेत्र असली डिवाइस पर जाँचें।'},steps:[['सफेद','गहरे पिक्सेल, दाग और रंग झुकाव','चमक बढ़ाकर गहरे/बदरंग पिक्सेल और दाग खोजें।'],['काला','चमकीले पिक्सेल, रिसाव और OLED काला','कमरा अँधेरा करके पिक्सेल, LCD रिसाव और OLED काला देखें।'],['लाल','R सबपिक्सेल दोष','केवल लाल पर असामान्य पिक्सेल खोजें।'],['हरा','G सबपिक्सेल दोष','केवल हरे पर असामान्य पिक्सेल खोजें।'],['नीला','B सबपिक्सेल दोष','केवल नीले पर असामान्य पिक्सेल खोजें।'],['सियान','G+B संयोजन दोष','हरे और नीले का संयोजन जाँचें।'],['मैजेंटा','R+B संयोजन दोष','लाल और नीले का संयोजन जाँचें।'],['पीला','R+G संयोजन दोष','लाल और हरे का संयोजन जाँचें।'],['5% ग्रे','OLED मुरा और कम-चमक रंग','चमक 10–20% करें; हरा/गुलाबी रंग, पट्टी और मुरा देखें।'],['50% ग्रे','समानता, बर्न-इन और रिटेंशन','धब्बे, चमक अंतर, बर्न-इन और पुरानी छवि देखें।'],['ग्रेडिएंट','बैंडिंग और टूटी टोन','बदलाव सहज हो, सीढ़ी या रंग टूटना न हो।'],['किनारे · कटआउट','कटना, गोल कोने और कैमरा','दोनों गाइड रेखाएँ सभी कोनों और कटआउट तक दिखें।'],['टच ग्रिड','टच गैप और किनारे के जेस्चर','उँगली से पूरी स्क्रीन रंगें और बिना प्रतिक्रिया वाले खाने खोजें।'],['टेक्स्ट','छोटे अक्षर और रंग किनारा','धुंधले स्ट्रोक या अलग रंग देखें।'],['गति','स्क्रॉल ट्रेल और फ्रेम स्किप','तीनों गति समान हों, ट्रेल या उछाल न हो।']],manual:[['मल्टीटच · किनारे के जेस्चर','पिंच, कीबोर्ड, कोने और बैक जेस्चर असली ऐप में जाँचें।'],['न्यूनतम · अधिकतम · ऑटो चमक','पूरी चमक सीमा में झिलमिलाहट, रंग और अचानक बदलाव देखें।'],['60 · 90 · 120 Hz · बदलता रिफ्रेश','मोड बदलकर स्क्रॉल, गर्मी और बैटरी तुलना करें।'],['पोर्ट्रेट · लैंडस्केप · सुरक्षित क्षेत्र','ऐप घुमाकर कटआउट, कोने और होम संकेतक देखें।'],['प्रोटेक्टर · खरोंच · उठा पैनल','धूल/बुलबुले अलग करें; गैप, उठाव और दबाव निशान देखें।'],['वापसी · बर्न-इन · वारंटी','पिक्सेल/बर्न-इन नियम, प्रारंभिक दोष अवधि और वारंटी तिथि रखें।']]}
+  }
+};
+
+const sampleText = {
+  en:['18px — Main interface text. Strokes should remain distinct.','14px — Secondary app text. ABCDEFGHIJKLM · 0123456789','12px — Small caption. Sharpness should match near every edge.','10px — Limit size. Check red/blue fringing and merged strokes.'],
+  zh:['18px — 常用界面文字，笔画应清楚分离。','14px — 应用辅助文字。天地玄黄 · ABCDEFG · 0123456789','12px — 小号说明文字，屏幕边缘也应同样清晰。','10px — 极限字号，检查红蓝彩边和笔画粘连。'],
+  es:['18px — Texto principal. Los trazos deben quedar separados.','14px — Texto secundario. ABCDEFGHIJKLM · 0123456789','12px — Pie pequeño. La nitidez debe mantenerse en los bordes.','10px — Tamaño límite. Revisa franjas rojas/azules y trazos unidos.'],
+  hi:['18px — मुख्य इंटरफ़ेस पाठ। रेखाएँ साफ अलग दिखें।','14px — सहायक ऐप पाठ। कखगघङ · ABCDEFG · 0123456789','12px — छोटा कैप्शन। किनारों पर भी समान स्पष्टता हो।','10px — सीमा आकार। लाल/नीले रंग किनारे और जुड़ी रेखाएँ देखें।']
+};
+
+const koUi = {
+  title:'화면 검수 도구 — Monitor Check',skip:'본문으로 건너뛰기',language:'언어 선택',deviceSwitch:'검사할 화면 선택',desktop:'PC 모니터',mobile:'모바일',privacy:'설치 없음 · 수집 없음 · 로컬 저장',launch:'화면 검사 진행 상태',progress:'화면 검사 진행률',diagnostics:'브라우저 자동 진단 정보',refreshLabel:'브라우저 측정 주사율',refreshNote:'탭이 활성화된 상태의 근사값입니다.',remeasure:'다시 측정',measuring:'측정 중…',pixelRatio:'픽셀 배율',pixelRatioNote:'1.0 초과면 HiDPI 스케일링이 동작 중입니다.',decisionHeading:'마감일이 아니라,<br>절반 지점에 결정합니다.',decisionCopy:'판매자가 확정한 수령일과 반품 마감일을 입력하면 중간 판단일을 계산합니다. 정책 문구와 주문 화면을 별도로 캡처해 두세요.',scheduleTitle:'반품 일정',scheduleIntro:'날짜는 서버로 전송되지 않고 이 브라우저에만 남습니다.',received:'제품 수령일',deadline:'판매자 확정 마감일',decisionDate:'권장 최종 판단일',enterDate:'날짜를 입력하세요',datePriority:'판매자 고지 마감일이 이 계산보다 항상 우선합니다.',dateOrder:'날짜 순서를 확인하세요',dateAfter:'반품 마감일은 제품 수령일보다 뒤여야 합니다.',daysLeft:n=>`입력한 마감일까지 약 ${n}일 남았습니다. 판매자 고지 날짜가 우선합니다.`,daysOver:n=>`입력한 마감일이 ${n}일 지났습니다.`,copy:'결과 복사',reset:'기록 초기화',resetAgain:'한 번 더 눌러 초기화',footer:'모든 검사 기록은 브라우저의 localStorage에만 저장됩니다.',pending:'미확인',pass:'정상',issue:'문제',na:'해당 없음',result:'결과',start:'전체화면 검사 시작',continue:'화면 검사 이어하기',replay:'화면 검사 다시 보기',duration:'약 5분 · 결과는 이 브라우저에만 저장됩니다',summary:(p,i,n)=>`${p} 정상 · ${i} 문제 · ${n} 미확인`,verdictIssue:n=>`${n} ISSUE${n>1?'S':''} FOUND`,issueTitle:'문제가 발견됐습니다.',issueCopy:'사진·영상과 연결 조건을 남기고 반품 기한 전에 판매자에게 판정 기준을 확인하세요.',completeTitle:'모든 점검이 정상입니다.',completeCopy:'며칠 사용 후 발열과 새 불량화소를 한 번 더 확인하면 최종 판단 근거가 충분합니다.',screenTitle:'화면 검사는 끝났습니다.',screenCopy:n=>`장비 점검 ${n}개를 마치면 최종 결과를 정리할 수 있습니다.`,remaining:n=>`${n}개 항목이 남았습니다.`,openTitle:'아직 판단할 단계가 아닙니다.',progressCopy:'미확인 항목을 끝내고 문제 발견 항목이 없는지 확인하세요.',openCopy:'화면 검사와 장비 점검 결과를 기록하면 남은 항목과 문제를 모아 보여줍니다.',fullscreenSupported:'지원',fullscreenLimited:'제한됨',portrait:'세로',landscape:'가로',mobileResolution:'추정 기기 화면 픽셀',mobileResolutionNote:'브라우저 화면 크기 × 픽셀 배율. 제조사 표기 해상도와 다를 수 있습니다.',orientation:'현재 화면 방향',orientationNote:'검사 기록은 기기를 회전해도 유지됩니다.',desktopResolution:'추정 출력 해상도',desktopResolutionNote:'CSS 화면 크기 × 픽셀 배율. 패널 원해상도는 OS 설정에서 다시 확인하세요.',fullscreenApi:'전체화면 API',fullscreenNote:'미지원 기기에서도 브라우저 영역을 채워 검사를 진행합니다.',keyboard:'KEYBOARD',touchControls:'TOUCH CONTROLS',testAria:l=>`${l} 전체화면 검사`,previous:'이전 화면',next:'다음 화면',passButton:'정상 · P',issueButton:'문제 · F',hint:'4초 뒤 안내가 숨겨집니다 · 화면을 누르면 다시 표시',touchGrid:'터치 영역 격자',touchCount:n=>`${n} / 216칸 확인 · 지나가지 않는 영역이 있으면 문제로 기록하세요.`,switched:l=>`${l} 검사로 전환했습니다.`,browserFallback:'브라우저 영역에서 검사를 시작했습니다.',copied:'검수 결과를 클립보드에 복사했습니다.',resetPrompt:'기록을 지우려면 초기화 버튼을 한 번 더 누르세요.',resetDone:l=>`${l} 검수 기록을 초기화했습니다.`,reportTime:'기록 시각',reportScreen:'추정 화면',reportRefresh:'주사율',reportDisplay:'화면 검사',reportHardware:'장비 점검',reportDisplayIssues:'화면 문제',reportHardwareIssues:'장비 문제',reportReceived:'수령일',reportDeadline:'반품 마감일',none:'없음',notEntered:'미입력',autoBoundary:'<strong>AUTO</strong> 브라우저 신호와 터치 도달 범위는 자동 측정합니다. 실제 패널의 불량화소·빛샘·무라·잔상은 사람 눈이나 외부 카메라가 필요합니다.',frameStable:j=>`프레임 전달 안정 · 타이밍 편차 ${j}%. 광학적 패널 불량은 계속 눈으로 확인해야 합니다.`,frameUnstable:j=>`프레임 타이밍 불안정 · 편차 ${j}%. 백그라운드 작업을 닫고 다시 측정하세요.`,touchAutoPass:'터치 격자 전체에서 포인터 응답을 확인해 이 단계를 자동으로 정상 기록했습니다.',reportCaution:'주의: 브라우저 측정값은 근사값이며 판매자 정책과 OS 표시 설정을 별도로 확인해야 합니다.'
+};
+
+const SUPPORTED_LOCALES = ['ko','en','zh','hi','es'];
+
+function preferredLocale() {
+  const browserLocale = (navigator.languages?.[0] || navigator.language || 'ko').toLowerCase();
+  const match = SUPPORTED_LOCALES.find(locale => browserLocale === locale || browserLocale.startsWith(`${locale}-`));
+  return match || 'ko';
+}
+
+function ui() {
+  return state?.locale === 'ko' ? koUi : localePacks[state?.locale]?.ui || koUi;
+}
+
+function currentSuite() {
+  if (state.locale === 'ko') return suites[state.mode];
+  return {...suites[state.mode],...localePacks[state.locale][state.mode].suite};
+}
+
+function localizedTextHtml(locale) {
+  const lines = sampleText[locale];
+  if (!lines) return '';
+  return `${lines.map((line,index) => `<p class="s${[18,14,12,10][index]}">${line}</p>`).join('')}<p class="s12">|||||||||||||||||||| · IIIIIIIIIIIIIIII · 1111111111111111</p>`;
+}
+
+const STORAGE_KEY = 'monitor-check-v3';
+const LEGACY_STORAGE_KEY = 'monitor-check-v2';
+
+function preferredMode() {
+  return matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height) < 900 ? 'mobile' : 'desktop';
+}
+
+function blankResult(mode) {
+  const suite = suites[mode];
+  return {
+    visual:Array(suite.steps.length).fill('pending'),
+    manual:Object.fromEntries(suite.manual.map(item => [item.id,'pending'])),
+    receivedDate:'', returnDate:''
+  };
+}
+
 const defaultState = () => ({
-  visual:Array(steps.length).fill('pending'),
-  manual:Object.fromEntries(manualChecks.map(item => [item.id,'pending'])),
-  receivedDate:'', returnDate:'', updatedAt:''
+  locale:preferredLocale(),
+  mode:preferredMode(),
+  results:{ desktop:blankResult('desktop'), mobile:blankResult('mobile') },
+  updatedAt:''
 });
 
+function normalizeResult(mode,input = {}) {
+  const base = blankResult(mode);
+  return {
+    ...base,
+    receivedDate:typeof input.receivedDate === 'string' ? input.receivedDate : '',
+    returnDate:typeof input.returnDate === 'string' ? input.returnDate : '',
+    visual:base.visual.map((_,index) => ['pass','issue'].includes(input.visual?.[index]) ? input.visual[index] : 'pending'),
+    manual:Object.fromEntries(suites[mode].manual.map(item => [item.id,['pass','issue','na'].includes(input.manual?.[item.id]) ? input.manual[item.id] : 'pending']))
+  };
+}
+
 function loadState() {
+  const base = defaultState();
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (!parsed) return defaultState();
-    const base = defaultState();
-    return {
-      ...base,
-      ...parsed,
-      visual:base.visual.map((_,index) => ['pass','issue'].includes(parsed.visual?.[index]) ? parsed.visual[index] : 'pending'),
-      manual:Object.fromEntries(manualChecks.map(item => [item.id,['pass','issue','na'].includes(parsed.manual?.[item.id]) ? parsed.manual[item.id] : 'pending']))
-    };
-  } catch (_) { return defaultState(); }
+    if (parsed?.results) {
+      return {
+        ...base,
+        locale:SUPPORTED_LOCALES.includes(parsed.locale) ? parsed.locale : base.locale,
+        mode:['desktop','mobile'].includes(parsed.mode) ? parsed.mode : base.mode,
+        results:{
+          desktop:normalizeResult('desktop',parsed.results.desktop),
+          mobile:normalizeResult('mobile',parsed.results.mobile)
+        },
+        updatedAt:parsed.updatedAt || ''
+      };
+    }
+    const legacy = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY));
+    if (legacy) {
+      base.mode = 'desktop';
+      base.results.desktop = normalizeResult('desktop',legacy);
+    }
+  } catch (_) {}
+  return base;
 }
 
 let state = loadState();
-let currentStep = Math.max(0,state.visual.findIndex(value => value === 'pending'));
+let steps;
+let manualChecks;
+
+function syncSuiteData() {
+  const base = suites[state.mode];
+  const translated = state.locale === 'ko' ? null : localePacks[state.locale][state.mode];
+  steps = translated ? base.steps.map((step,index) => {
+    const [name,short,note] = translated.steps[index];
+    const html = step.cls === 'text-test' ? localizedTextHtml(state.locale) : step.html;
+    return {...step,name,short,note,html};
+  }) : base.steps;
+  manualChecks = translated ? base.manual.map((item,index) => {
+    const [name,detail] = translated.manual[index];
+    return {...item,name,detail};
+  }) : base.manual;
+}
+
+function activeResult() {
+  return state.results[state.mode];
+}
+
+syncSuiteData();
+let currentStep = Math.max(0,activeResult().visual.findIndex(value => value === 'pending'));
 if (currentStep < 0) currentStep = 0;
 let testing = false;
 let hideTimer;
 let toastTimer;
 let resetArmed = false;
+let lastFrameJitter = null;
 
 const $ = id => document.getElementById(id);
 const home = $('home');
@@ -497,29 +751,70 @@ function saveState() {
 }
 
 function statusLabel(status) {
-  return status === 'pass' ? '정상' : status === 'issue' ? '문제' : status === 'na' ? '해당 없음' : '미확인';
+  return ui()[status] || ui().pending;
+}
+
+function renderStaticCopy() {
+  const copy = ui();
+  document.documentElement.lang = state.locale === 'zh' ? 'zh-CN' : state.locale;
+  document.title = copy.title;
+  document.querySelector('meta[property="og:title"]').content = copy.title;
+  $('skipLink').textContent = copy.skip;
+  $('deviceSwitch').setAttribute('aria-label',copy.deviceSwitch);
+  $('desktopModeButton').querySelector('span:last-child').textContent = copy.desktop;
+  $('mobileModeButton').querySelector('span:last-child').textContent = copy.mobile;
+  $('languageSelect').value = state.locale;
+  $('languageSelect').setAttribute('aria-label',copy.language);
+  $('languageLabel').textContent = copy.language;
+  $('privacyText').textContent = copy.privacy;
+  $('launchCard').setAttribute('aria-label',copy.launch);
+  $('progressLabel').textContent = copy.progress;
+  $('diagnostics').setAttribute('aria-label',copy.diagnostics);
+  $('refreshLabel').textContent = copy.refreshLabel;
+  $('refreshNote').textContent = lastFrameJitter === null ? copy.refreshNote : (lastFrameJitter <= 12 ? copy.frameStable(lastFrameJitter.toFixed(1)) : copy.frameUnstable(lastFrameJitter.toFixed(1)));
+  $('remeasure').textContent = copy.remeasure;
+  $('pixelRatioLabel').textContent = copy.pixelRatio;
+  $('pixelRatioNote').textContent = copy.pixelRatioNote;
+  $('autoBoundary').innerHTML = copy.autoBoundary;
+  $('decision-heading').innerHTML = copy.decisionHeading;
+  $('decisionCopy').textContent = copy.decisionCopy;
+  $('scheduleTitle').textContent = copy.scheduleTitle;
+  $('scheduleIntro').textContent = copy.scheduleIntro;
+  $('receivedLabel').textContent = copy.received;
+  $('deadlineLabel').textContent = copy.deadline;
+  $('decisionDateLabel').textContent = copy.decisionDate;
+  $('copyReport').textContent = copy.copy;
+  $('resetResults').textContent = resetArmed ? copy.resetAgain : copy.reset;
+  $('footerPrivacy').textContent = copy.footer;
+  $('previousButton').setAttribute('aria-label',copy.previous);
+  $('nextButton').setAttribute('aria-label',copy.next);
+  $('passButton').textContent = copy.passButton;
+  $('issueButton').textContent = copy.issueButton;
+  $('testHint').textContent = copy.hint;
 }
 
 function renderVisualList() {
+  const result = activeResult();
   $('visualList').innerHTML = steps.map((step,index) => `
     <div class="test-row">
       <span class="test-num">${String(index + 1).padStart(2,'0')}</span>
       <span class="test-name">${step.name}</span>
       <span class="test-desc">${step.short}</span>
-      <span class="test-state ${state.visual[index]}">${statusLabel(state.visual[index])}</span>
+      <span class="test-state ${result.visual[index]}">${statusLabel(result.visual[index])}</span>
     </div>`).join('');
 }
 
 function renderManualList() {
+  const result = activeResult();
   $('manualList').innerHTML = manualChecks.map(item => `
     <div class="manual-item">
       <div><h3>${item.name}</h3><p>${item.detail}</p></div>
-      <div class="status-group" role="group" aria-label="${item.name} 결과">
-        ${['pending','pass','issue','na'].map(status => `<button class="status-button" type="button" data-check="${item.id}" data-status="${status}" aria-pressed="${state.manual[item.id] === status}">${statusLabel(status)}</button>`).join('')}
+      <div class="status-group" role="group" aria-label="${item.name} ${ui().result}">
+        ${['pending','pass','issue','na'].map(status => `<button class="status-button" type="button" data-check="${item.id}" data-status="${status}" aria-pressed="${result.manual[item.id] === status}">${statusLabel(status)}</button>`).join('')}
       </div>
     </div>`).join('');
   document.querySelectorAll('[data-check]').forEach(button => button.addEventListener('click',() => {
-    state.manual[button.dataset.check] = button.dataset.status;
+    activeResult().manual[button.dataset.check] = button.dataset.status;
     saveState();
     renderAll();
   }));
@@ -535,8 +830,10 @@ function counts(values) {
 }
 
 function renderVerdict() {
-  const visual = counts(state.visual);
-  const manualValues = manualChecks.map(item => state.manual[item.id]);
+  const copy = ui();
+  const result = activeResult();
+  const visual = counts(result.visual);
+  const manualValues = manualChecks.map(item => result.manual[item.id]);
   const manual = counts(manualValues);
   const totalIssues = visual.issue + manual.issue;
   const totalComplete = visual.complete + manual.complete;
@@ -546,40 +843,106 @@ function renderVerdict() {
 
   if (totalIssues > 0) {
     verdict.classList.add('issue');
-    $('verdictKicker').textContent = `${totalIssues} ISSUE${totalIssues > 1 ? 'S' : ''} FOUND`;
-    $('verdictTitle').textContent = '문제가 발견됐습니다.';
-    $('verdictCopy').textContent = '사진·영상과 연결 조건을 남기고 반품 기한 전에 판매자에게 판정 기준을 확인하세요.';
+    $('verdictKicker').textContent = copy.verdictIssue(totalIssues);
+    $('verdictTitle').textContent = copy.issueTitle;
+    $('verdictCopy').textContent = copy.issueCopy;
   } else if (totalComplete === total) {
     verdict.classList.add('done');
     $('verdictKicker').textContent = 'INSPECTION COMPLETE';
-    $('verdictTitle').textContent = '모든 점검이 정상입니다.';
-    $('verdictCopy').textContent = '며칠 사용 후 발열과 새 불량화소를 한 번 더 확인하면 최종 판단 근거가 충분합니다.';
+    $('verdictTitle').textContent = copy.completeTitle;
+    $('verdictCopy').textContent = copy.completeCopy;
   } else if (visual.complete === steps.length) {
     verdict.classList.add('done');
     $('verdictKicker').textContent = 'SCREEN COMPLETE';
-    $('verdictTitle').textContent = '화면 검사는 끝났습니다.';
-    $('verdictCopy').textContent = `장비 점검 ${manualChecks.length - manual.complete}개를 마치면 최종 결과를 정리할 수 있습니다.`;
+    $('verdictTitle').textContent = copy.screenTitle;
+    $('verdictCopy').textContent = copy.screenCopy(manualChecks.length - manual.complete);
   } else {
     $('verdictKicker').textContent = totalComplete ? 'INSPECTION IN PROGRESS' : 'INSPECTION OPEN';
-    $('verdictTitle').textContent = totalComplete ? `${total - totalComplete}개 항목이 남았습니다.` : '아직 판단할 단계가 아닙니다.';
-    $('verdictCopy').textContent = totalComplete ? '미확인 항목을 끝내고 문제 발견 항목이 없는지 확인하세요.' : '화면 검사와 장비 점검 결과를 기록하면 남은 항목과 문제를 모아 보여줍니다.';
+    $('verdictTitle').textContent = totalComplete ? copy.remaining(total - totalComplete) : copy.openTitle;
+    $('verdictCopy').textContent = totalComplete ? copy.progressCopy : copy.openCopy;
   }
 }
 
 function renderProgress() {
-  const visual = counts(state.visual);
+  const copy = ui();
+  const visual = counts(activeResult().visual);
   $('visualCount').textContent = `${visual.complete} / ${steps.length}`;
   $('homeProgress').style.width = `${(visual.complete / steps.length) * 100}%`;
-  $('startLabel').textContent = visual.complete ? (visual.complete === steps.length ? '화면 검사 다시 보기' : '화면 검사 이어하기') : '전체화면 검사 시작';
-  $('resumeNote').textContent = visual.complete ? `${visual.pass} 정상 · ${visual.issue} 문제 · ${steps.length - visual.complete} 미확인` : '약 5분 · 결과는 이 브라우저에만 저장됩니다';
+  $('startLabel').textContent = visual.complete ? (visual.complete === steps.length ? copy.replay : copy.continue) : copy.start;
+  $('resumeNote').textContent = visual.complete ? copy.summary(visual.pass,visual.issue,steps.length - visual.complete) : copy.duration;
+}
+
+function renderModeCopy() {
+  const suite = currentSuite();
+  const copy = ui();
+  const result = activeResult();
+  document.body.dataset.mode = state.mode;
+  document.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.mode === state.mode)));
+  $('modeEyebrow').textContent = suite.eyebrow;
+  $('hero-title').innerHTML = suite.title;
+  $('heroLead').textContent = suite.lead;
+  $('visual-heading').innerHTML = suite.visualHeading;
+  $('visualCopy').innerHTML = suite.visualCopy;
+  $('manual-heading').innerHTML = suite.manualHeading;
+  $('manualCopy').textContent = suite.manualCopy;
+  $('keys-heading').textContent = state.mode === 'mobile' ? copy.touchControls : copy.keyboard;
+  $('controlHelp').innerHTML = suite.controls;
+  $('modeFinePrint').innerHTML = suite.finePrint;
+  $('receivedDate').value = result.receivedDate;
+  $('returnDate').value = result.returnDate;
+  test.setAttribute('aria-label',copy.testAria(suite.label));
+  updateModeDiagnostics();
+}
+
+function updateModeDiagnostics() {
+  const copy = ui();
+  if (state.mode === 'mobile') {
+    $('resolutionLabel').textContent = copy.mobileResolution;
+    $('resolutionNote').textContent = copy.mobileResolutionNote;
+    $('fourthDiagnosticLabel').textContent = copy.orientation;
+    $('fourthDiagnosticValue').textContent = matchMedia('(orientation:portrait)').matches ? copy.portrait : copy.landscape;
+    $('fourthDiagnosticNote').textContent = copy.orientationNote;
+  } else {
+    $('resolutionLabel').textContent = copy.desktopResolution;
+    $('resolutionNote').textContent = copy.desktopResolutionNote;
+    $('fourthDiagnosticLabel').textContent = copy.fullscreenApi;
+    $('fourthDiagnosticValue').textContent = test.requestFullscreen ? copy.fullscreenSupported : copy.fullscreenLimited;
+    $('fourthDiagnosticNote').textContent = copy.fullscreenNote;
+  }
 }
 
 function renderAll() {
+  syncSuiteData();
+  renderStaticCopy();
+  renderModeCopy();
   renderVisualList();
   renderManualList();
   renderProgress();
   renderVerdict();
   renderDateResult();
+}
+
+function switchMode(mode) {
+  if (!suites[mode] || mode === state.mode || testing) return;
+  state.mode = mode;
+  syncSuiteData();
+  const pending = activeResult().visual.findIndex(value => value === 'pending');
+  currentStep = pending >= 0 ? pending : 0;
+  resetArmed = false;
+  $('resetResults').textContent = ui().reset;
+  saveState();
+  renderAll();
+  showToast(ui().switched(currentSuite().label));
+}
+
+function switchLocale(locale) {
+  if (!SUPPORTED_LOCALES.includes(locale) || locale === state.locale || testing) return;
+  state.locale = locale;
+  syncSuiteData();
+  resetArmed = false;
+  saveState();
+  renderAll();
+  showToast(ui().switched(currentSuite().label));
 }
 
 function showToast(message) {
@@ -602,21 +965,26 @@ function hideTestUI() {
   $('testProgress').style.opacity = '0';
 }
 
+function touchGridMarkup() {
+  return `<div class="touch-grid" aria-label="${ui().touchGrid}">${Array.from({length:216},(_,index) => `<span class="touch-cell" data-touch-cell="${index}"></span>`).join('')}</div>`;
+}
+
 function drawStep() {
   const step = steps[currentStep];
+  const result = activeResult();
   surface.className = step.cls;
-  surface.innerHTML = step.html || '';
+  surface.innerHTML = step.interactive === 'touch' ? touchGridMarkup() : step.html || '';
   $('hudStep').textContent = `${String(currentStep + 1).padStart(2,'0')} / ${steps.length}`;
   $('hudName').textContent = step.name;
   $('hudNote').textContent = step.note;
-  $('hudStatus').textContent = statusLabel(state.visual[currentStep]);
-  $('hudStatus').className = `hud-status ${state.visual[currentStep]}`;
+  $('hudStatus').textContent = statusLabel(result.visual[currentStep]);
+  $('hudStatus').className = `hud-status ${result.visual[currentStep]}`;
   $('testProgress').style.transform = `scaleX(${(currentStep + 1) / steps.length})`;
   showTestUI();
 }
 
 function begin() {
-  const pending = state.visual.findIndex(value => value === 'pending');
+  const pending = activeResult().visual.findIndex(value => value === 'pending');
   currentStep = pending >= 0 ? pending : 0;
   testing = true;
   document.body.classList.add('testing');
@@ -624,7 +992,7 @@ function begin() {
   test.hidden = false;
   test.setAttribute('aria-hidden','false');
   drawStep();
-  if (test.requestFullscreen) test.requestFullscreen().catch(() => showToast('브라우저 영역에서 검사를 시작했습니다.'));
+  if (test.requestFullscreen) test.requestFullscreen().catch(() => showToast(ui().browserFallback));
 }
 
 function stop(scrollToDecision = false) {
@@ -645,7 +1013,7 @@ function move(delta) {
 }
 
 function mark(status) {
-  state.visual[currentStep] = status;
+  activeResult().visual[currentStep] = status;
   saveState();
   $('hudStatus').textContent = statusLabel(status);
   $('hudStatus').className = `hud-status ${status}`;
@@ -657,51 +1025,55 @@ function mark(status) {
 }
 
 function renderDateResult() {
-  const received = state.receivedDate ? new Date(`${state.receivedDate}T12:00:00`) : null;
-  const deadline = state.returnDate ? new Date(`${state.returnDate}T12:00:00`) : null;
+  const result = activeResult();
+  const received = result.receivedDate ? new Date(`${result.receivedDate}T12:00:00`) : null;
+  const deadline = result.returnDate ? new Date(`${result.returnDate}T12:00:00`) : null;
   const strong = $('dateResult').querySelector('strong');
   const detail = $('dateResult').querySelector('p');
   if (!received || !deadline) {
-    strong.textContent = '날짜를 입력하세요';
-    detail.textContent = '판매자 고지 마감일이 이 계산보다 항상 우선합니다.';
+    strong.textContent = ui().enterDate;
+    detail.textContent = ui().datePriority;
     return;
   }
   if (deadline < received) {
-    strong.textContent = '날짜 순서를 확인하세요';
-    detail.textContent = '반품 마감일은 제품 수령일보다 뒤여야 합니다.';
+    strong.textContent = ui().dateOrder;
+    detail.textContent = ui().dateAfter;
     return;
   }
   const rangeDays = Math.round((deadline.getTime() - received.getTime()) / 86400000);
   const midpoint = new Date(received);
   midpoint.setDate(midpoint.getDate() + Math.max(0,Math.floor(rangeDays / 2) - 1));
   const daysLeft = Math.ceil((deadline.getTime() - Date.now()) / 86400000);
-  strong.textContent = new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(midpoint);
-  detail.textContent = daysLeft >= 0 ? `입력한 마감일까지 약 ${daysLeft}일 남았습니다. 판매자 고지 날짜가 우선합니다.` : `입력한 마감일이 ${Math.abs(daysLeft)}일 지났습니다.`;
+  strong.textContent = new Intl.DateTimeFormat(localePacks[state.locale].locale,{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(midpoint);
+  detail.textContent = daysLeft >= 0 ? ui().daysLeft(daysLeft) : ui().daysOver(Math.abs(daysLeft));
 }
 
 function changeDate() {
-  state.receivedDate = $('receivedDate').value;
-  state.returnDate = $('returnDate').value;
+  const result = activeResult();
+  result.receivedDate = $('receivedDate').value;
+  result.returnDate = $('returnDate').value;
   saveState();
   renderDateResult();
 }
 
 function reportText() {
-  const visual = counts(state.visual);
-  const manualValues = manualChecks.map(item => state.manual[item.id]);
+  const copy = ui();
+  const result = activeResult();
+  const visual = counts(result.visual);
+  const manualValues = manualChecks.map(item => result.manual[item.id]);
   const manual = counts(manualValues);
-  const visualIssues = steps.filter((_,index) => state.visual[index] === 'issue').map(step => step.name);
-  const manualIssues = manualChecks.filter(item => state.manual[item.id] === 'issue').map(item => item.name);
+  const visualIssues = steps.filter((_,index) => result.visual[index] === 'issue').map(step => step.name);
+  const manualIssues = manualChecks.filter(item => result.manual[item.id] === 'issue').map(item => item.name);
   return [
-    '[모니터 검수 결과]',
-    `기록 시각: ${new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short'}).format(new Date())}`,
-    `추정 출력: ${$('resolution').textContent} / 주사율: ${$('refreshRate').textContent} / DPR: ${$('pixelRatio').textContent}`,
-    `화면 검사: 정상 ${visual.pass}, 문제 ${visual.issue}, 미확인 ${steps.length - visual.complete}`,
-    `장비 점검: 정상 ${manual.pass}, 문제 ${manual.issue}, 해당 없음 ${manual.na}, 미확인 ${manualChecks.length - manual.complete}`,
-    `화면 문제: ${visualIssues.join(', ') || '없음'}`,
-    `장비 문제: ${manualIssues.join(', ') || '없음'}`,
-    `수령일: ${state.receivedDate || '미입력'} / 반품 마감일: ${state.returnDate || '미입력'}`,
-    '주의: 브라우저 측정값은 근사값이며 판매자 정책과 OS 표시 설정을 별도로 확인해야 합니다.'
+    `[${currentSuite().reportTitle}]`,
+    `${copy.reportTime}: ${new Intl.DateTimeFormat(localePacks[state.locale].locale,{dateStyle:'medium',timeStyle:'short'}).format(new Date())}`,
+    `${copy.reportScreen}: ${$('resolution').textContent} / ${copy.reportRefresh}: ${$('refreshRate').textContent} / DPR: ${$('pixelRatio').textContent}`,
+    `${copy.reportDisplay}: ${copy.pass} ${visual.pass}, ${copy.issue} ${visual.issue}, ${copy.pending} ${steps.length - visual.complete}`,
+    `${copy.reportHardware}: ${copy.pass} ${manual.pass}, ${copy.issue} ${manual.issue}, ${copy.na} ${manual.na}, ${copy.pending} ${manualChecks.length - manual.complete}`,
+    `${copy.reportDisplayIssues}: ${visualIssues.join(', ') || copy.none}`,
+    `${copy.reportHardwareIssues}: ${manualIssues.join(', ') || copy.none}`,
+    `${copy.reportReceived}: ${result.receivedDate || copy.notEntered} / ${copy.reportDeadline}: ${result.returnDate || copy.notEntered}`,
+    copy.reportCaution
   ].join('\n');
 }
 
@@ -719,33 +1091,35 @@ async function copyReport() {
     document.execCommand('copy');
     area.remove();
   }
-  showToast('검수 결과를 클립보드에 복사했습니다.');
+  showToast(ui().copied);
 }
 
 function resetResults() {
   if (!resetArmed) {
     resetArmed = true;
-    $('resetResults').textContent = '한 번 더 눌러 초기화';
-    showToast('기록을 지우려면 초기화 버튼을 한 번 더 누르세요.');
+    $('resetResults').textContent = ui().resetAgain;
+    showToast(ui().resetPrompt);
     setTimeout(() => {
       resetArmed = false;
-      $('resetResults').textContent = '기록 초기화';
+      $('resetResults').textContent = ui().reset;
     },3500);
     return;
   }
-  state = defaultState();
+  state.results[state.mode] = blankResult(state.mode);
   saveState();
   $('receivedDate').value = '';
   $('returnDate').value = '';
   resetArmed = false;
-  $('resetResults').textContent = '기록 초기화';
+  $('resetResults').textContent = ui().reset;
   renderAll();
-  showToast('검수 기록을 초기화했습니다.');
+  showToast(ui().resetDone(currentSuite().label));
 }
 
 function measureRefreshRate() {
   const target = $('refreshRate');
-  target.textContent = '측정 중…';
+  lastFrameJitter = null;
+  target.textContent = ui().measuring;
+  $('refreshNote').textContent = ui().refreshNote;
   const intervals = [];
   let previous;
   function sample(time) {
@@ -761,19 +1135,28 @@ function measureRefreshRate() {
     const sorted = [...intervals].sort((a,b) => a - b);
     const trimmed = sorted.slice(Math.floor(sorted.length * .1),Math.ceil(sorted.length * .9));
     const median = trimmed[Math.floor(trimmed.length / 2)];
+    const jitter = Math.sqrt(trimmed.reduce((sum,value) => sum + ((value - median) ** 2),0) / trimmed.length) / median * 100;
+    lastFrameJitter = jitter;
     target.textContent = `≈ ${Math.round(1000 / median)} Hz`;
+    $('refreshNote').textContent = jitter <= 12 ? ui().frameStable(jitter.toFixed(1)) : ui().frameUnstable(jitter.toFixed(1));
   }
   requestAnimationFrame(sample);
 }
 
-function setupDiagnostics() {
+function refreshScreenMetrics() {
   const dpr = window.devicePixelRatio || 1;
   $('pixelRatio').textContent = `${dpr.toFixed(2)}×`;
   $('resolution').textContent = `${Math.round(screen.width * dpr)} × ${Math.round(screen.height * dpr)}`;
-  $('fullscreenSupport').textContent = test.requestFullscreen ? '지원' : '제한됨';
+  updateModeDiagnostics();
+}
+
+function setupDiagnostics() {
+  refreshScreenMetrics();
   measureRefreshRate();
 }
 
+document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click',() => switchMode(button.dataset.mode)));
+$('languageSelect').addEventListener('change',event => switchLocale(event.target.value));
 $('startButton').addEventListener('click',begin);
 $('previousButton').addEventListener('click',event => { event.stopPropagation(); move(-1); });
 $('nextButton').addEventListener('click',event => { event.stopPropagation(); move(1); });
@@ -784,6 +1167,33 @@ $('copyReport').addEventListener('click',copyReport);
 $('resetResults').addEventListener('click',resetResults);
 $('receivedDate').addEventListener('change',changeDate);
 $('returnDate').addEventListener('change',changeDate);
+function paintTouchPoint(event) {
+  if (steps[currentStep]?.interactive !== 'touch') return;
+  const cell = document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-touch-cell]');
+  if (!cell || cell.classList.contains('touched')) return;
+  cell.classList.add('touched');
+  const touched = surface.querySelectorAll('.touch-cell.touched').length;
+  $('hudNote').textContent = ui().touchCount(touched);
+  if (touched === 216 && matchMedia('(pointer:coarse)').matches && activeResult().visual[currentStep] === 'pending') {
+    activeResult().visual[currentStep] = 'pass';
+    saveState();
+    $('hudStatus').textContent = statusLabel('pass');
+    $('hudStatus').className = 'hud-status pass';
+    showTestUI(false);
+    showToast(ui().touchAutoPass);
+  }
+}
+
+test.addEventListener('pointerdown',event => {
+  if (steps[currentStep]?.interactive !== 'touch') return;
+  if (event.target.closest('button')) return;
+  test.setPointerCapture?.(event.pointerId);
+  hideTestUI();
+  paintTouchPoint(event);
+});
+test.addEventListener('pointermove',event => {
+  if (steps[currentStep]?.interactive === 'touch' && event.buttons) paintTouchPoint(event);
+});
 surface.addEventListener('click',() => showTestUI());
 
 document.addEventListener('keydown',event => {
@@ -807,10 +1217,11 @@ document.addEventListener('visibilitychange',() => {
   if (!document.hidden && !testing) measureRefreshRate();
 });
 
-$('receivedDate').value = state.receivedDate;
-$('returnDate').value = state.returnDate;
+window.addEventListener('orientationchange',refreshScreenMetrics);
+window.addEventListener('resize',refreshScreenMetrics);
 test.setAttribute('aria-hidden','true');
 renderAll();
+saveState();
 setupDiagnostics();
 </script>
 </body>
