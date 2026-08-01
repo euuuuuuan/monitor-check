@@ -2,234 +2,816 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="새 모니터를 반품 기한 안에 점검하는 오프라인 화면·포트·물리 상태 검수 도구">
+<meta name="theme-color" content="#0b0f0d">
+<meta property="og:title" content="모니터 검수 도구 — Monitor Check">
+<meta property="og:description" content="불량화소, 빛샘, 균일도, 밴딩, 잔상과 주사율을 한 번에 점검하세요.">
+<meta property="og:type" content="website">
 <title>모니터 검수 도구 — Monitor Check</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f0d'/%3E%3Crect x='11' y='13' width='42' height='30' rx='4' fill='none' stroke='%23b9ec8b' stroke-width='5'/%3E%3Cpath d='M25 52h14M32 43v9' stroke='%23b9ec8b' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  html, body { width:100%; height:100%; overflow:hidden; background:#111; }
+  :root {
+    color-scheme: dark;
+    --bg:#0b0f0d;
+    --surface:#131916;
+    --surface-2:#18201c;
+    --line:#28332d;
+    --line-strong:#3a493f;
+    --text:#f0f4f1;
+    --muted:#9aa79f;
+    --dim:#6f7d75;
+    --accent:#b9ec8b;
+    --accent-ink:#17210f;
+    --danger:#ff9b8f;
+    --danger-bg:#291714;
+    --warning:#f1cf7a;
+    --radius-lg:22px;
+    --radius-md:14px;
+    --shadow:0 24px 70px rgba(2, 12, 7, .34);
+  }
+
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
-                 "Segoe UI", "Malgun Gothic", sans-serif;
-    color:#eee;
+    margin:0;
+    min-width:320px;
+    min-height:100dvh;
+    background:
+      radial-gradient(circle at 78% -12%, rgba(185,236,139,.11), transparent 30rem),
+      radial-gradient(circle at -5% 32%, rgba(94,132,108,.09), transparent 28rem),
+      var(--bg);
+    color:var(--text);
+    font-family:"Pretendard Variable", Pretendard, SUIT, -apple-system, BlinkMacSystemFont,
+                "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", sans-serif;
+    line-height:1.55;
+  }
+  button, input { font:inherit; }
+  button { color:inherit; }
+  a { color:inherit; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  [hidden] { display:none !important; }
+
+  .skip-link {
+    position:fixed; top:10px; left:10px; z-index:50; transform:translateY(-160%);
+    padding:10px 14px; border-radius:8px; background:var(--accent); color:var(--accent-ink);
+    font-weight:700; transition:transform .2s ease;
+  }
+  .skip-link:focus { transform:translateY(0); }
+  body.testing .skip-link { display:none; }
+
+  #home { min-height:100dvh; overflow-x:hidden; }
+  .wrap { width:min(1120px, calc(100% - 40px)); margin:0 auto; }
+  .site-head {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 0; border-bottom:1px solid rgba(58,73,63,.55);
+  }
+  .brand { display:flex; align-items:center; gap:11px; font-size:14px; font-weight:700; letter-spacing:-.01em; }
+  .brand-mark { width:22px; height:16px; border:2px solid var(--accent); border-radius:3px; position:relative; }
+  .brand-mark::after { content:""; position:absolute; width:8px; height:2px; left:5px; bottom:-6px; background:var(--accent); }
+  .privacy { color:var(--muted); font-size:12px; }
+  .privacy::before { content:""; display:inline-block; width:6px; height:6px; margin:0 7px 1px 0; border-radius:50%; background:var(--accent); box-shadow:0 0 12px rgba(185,236,139,.7); }
+
+  .hero { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(310px,.8fr); gap:64px; align-items:end; padding:86px 0 68px; }
+  .eyebrow { margin:0 0 16px; color:var(--accent); font:600 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.13em; text-transform:uppercase; }
+  h1 { max-width:740px; margin:0; font-size:clamp(48px,7vw,84px); line-height:.98; letter-spacing:-.065em; text-wrap:balance; }
+  .lead { max-width:620px; margin:28px 0 0; color:var(--muted); font-size:clamp(16px,2vw,20px); line-height:1.65; text-wrap:pretty; }
+
+  .launch-card {
+    position:relative; padding:24px; overflow:hidden; background:rgba(19,25,22,.88);
+    border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow);
+  }
+  .launch-card::before { content:""; position:absolute; inset:0 0 auto; height:2px; background:linear-gradient(90deg,var(--accent),transparent 72%); }
+  .launch-top { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:22px; }
+  .launch-label { color:var(--muted); font-size:13px; }
+  .launch-count { font:600 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color:var(--accent); }
+  .progress-track { height:6px; margin:0 0 22px; overflow:hidden; border-radius:999px; background:#202a24; }
+  .progress-fill { width:0; height:100%; border-radius:inherit; background:var(--accent); transition:width .35s ease; }
+  .primary {
+    display:flex; width:100%; min-height:54px; align-items:center; justify-content:space-between; gap:16px;
+    border:0; border-radius:12px; padding:0 18px; background:var(--accent); color:var(--accent-ink);
+    font-weight:750; cursor:pointer; transition:transform .2s ease, filter .2s ease;
+  }
+  .primary:hover { filter:brightness(1.05); transform:translateY(-2px); }
+  .primary:active { transform:translateY(0) scale(.985); }
+  .primary .arrow { font-size:21px; }
+  .resume-note { min-height:20px; margin:12px 2px 0; color:var(--dim); font-size:12px; }
+
+  .diagnostics { display:grid; grid-template-columns:repeat(4,1fr); border-block:1px solid var(--line); }
+  .diagnostic { min-height:138px; padding:24px 22px 22px 0; }
+  .diagnostic + .diagnostic { border-left:1px solid var(--line); padding-left:22px; }
+  .diagnostic dt { margin-bottom:9px; color:var(--dim); font-size:12px; }
+  .diagnostic dd { margin:0; font:650 clamp(18px,2.2vw,25px)/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+  .diagnostic p { margin:9px 0 0; color:var(--dim); font-size:11px; line-height:1.55; text-wrap:pretty; }
+  .text-button { border:0; padding:0; background:none; color:var(--accent); font-size:11px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+
+  .section { padding:86px 0 18px; }
+  .section-head { display:grid; grid-template-columns:260px minmax(0,1fr); gap:52px; margin-bottom:34px; }
+  .section-index { color:var(--accent); font:600 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.1em; }
+  h2 { margin:0; max-width:700px; font-size:clamp(30px,4vw,48px); line-height:1.08; letter-spacing:-.045em; text-wrap:balance; }
+  .section-copy { grid-column:2; max-width:680px; margin:14px 0 0; color:var(--muted); font-size:15px; text-wrap:pretty; }
+
+  .test-list { border-top:1px solid var(--line-strong); }
+  .test-row { display:grid; grid-template-columns:48px 180px minmax(0,1fr) 90px; gap:16px; align-items:center; padding:18px 4px; border-bottom:1px solid var(--line); }
+  .test-num { color:var(--dim); font:500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .test-name { font-weight:650; letter-spacing:-.02em; }
+  .test-desc { color:var(--muted); font-size:14px; }
+  .test-state { justify-self:end; color:var(--dim); font:600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .test-state.pass { color:var(--accent); }
+  .test-state.issue { color:var(--danger); }
+
+  .decision-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(330px,.72fr); gap:18px; }
+  .panel { padding:28px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-lg); }
+  .panel h3 { margin:0 0 8px; font-size:20px; letter-spacing:-.025em; }
+  .panel-intro { margin:0 0 24px; color:var(--muted); font-size:13px; }
+  .date-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  label { display:block; color:var(--muted); font-size:12px; }
+  input[type="date"] { width:100%; min-height:46px; margin-top:7px; padding:0 12px; border:1px solid var(--line-strong); border-radius:9px; background:#0e1310; color:var(--text); }
+  .date-result { margin-top:18px; padding:18px; border-radius:10px; background:var(--surface-2); }
+  .date-result span { display:block; color:var(--muted); font-size:12px; }
+  .date-result strong { display:block; margin-top:4px; color:var(--accent); font-size:20px; font-variant-numeric:tabular-nums; }
+  .date-result p { margin:6px 0 0; color:var(--dim); font-size:11px; }
+
+  .verdict { display:flex; min-height:100%; flex-direction:column; justify-content:space-between; }
+  .verdict-kicker { color:var(--dim); font:600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.1em; }
+  .verdict-title { margin:18px 0 10px; font-size:clamp(25px,3vw,38px); line-height:1.1; letter-spacing:-.045em; text-wrap:balance; }
+  .verdict-copy { margin:0; color:var(--muted); font-size:13px; }
+  .verdict.issue { background:var(--danger-bg); border-color:#60322b; }
+  .verdict.issue .verdict-kicker, .verdict.issue .verdict-title { color:var(--danger); }
+  .verdict.done .verdict-kicker, .verdict.done .verdict-title { color:var(--accent); }
+  .report-actions { display:flex; gap:8px; margin-top:28px; }
+  .secondary {
+    min-height:42px; border:1px solid var(--line-strong); border-radius:9px; padding:0 14px;
+    background:transparent; color:var(--text); font-size:12px; font-weight:650; cursor:pointer;
+    transition:background .2s ease, transform .2s ease;
+  }
+  .secondary:hover { background:var(--surface-2); }
+  .secondary:active { transform:scale(.98); }
+  .secondary.danger { margin-left:auto; color:var(--danger); border-color:#573029; }
+
+  .manual-list { border-top:1px solid var(--line-strong); }
+  .manual-item { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:20px; align-items:center; padding:20px 3px; border-bottom:1px solid var(--line); }
+  .manual-item h3 { margin:0 0 4px; font-size:15px; }
+  .manual-item p { max-width:680px; margin:0; color:var(--muted); font-size:13px; text-wrap:pretty; }
+  .status-group { display:flex; gap:5px; padding:4px; border-radius:10px; background:#0e1310; }
+  .status-button { min-height:34px; border:0; border-radius:7px; padding:0 11px; background:transparent; color:var(--dim); font-size:11px; font-weight:700; cursor:pointer; }
+  .status-button:hover { color:var(--text); }
+  .status-button[aria-pressed="true"][data-status="pass"] { background:#25351f; color:var(--accent); }
+  .status-button[aria-pressed="true"][data-status="issue"] { background:var(--danger-bg); color:var(--danger); }
+  .status-button[aria-pressed="true"][data-status="pending"] { background:#252d29; color:var(--text); }
+  .status-button[aria-pressed="true"][data-status="na"] { background:#2d3127; color:var(--warning); }
+
+  .instructions { display:grid; grid-template-columns:260px minmax(0,1fr); gap:52px; padding:62px 0 82px; }
+  .key-line { color:var(--muted); font-size:13px; line-height:2.2; }
+  kbd { display:inline-flex; min-width:28px; min-height:26px; align-items:center; justify-content:center; margin-right:3px; border:1px solid var(--line-strong); border-bottom-width:2px; border-radius:6px; padding:0 7px; background:var(--surface); color:var(--text); font:600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .fine-print { margin:0; color:var(--dim); font-size:12px; line-height:1.7; }
+  .fine-print strong { color:var(--muted); }
+
+  footer { display:flex; justify-content:space-between; gap:24px; padding:24px 0 34px; border-top:1px solid var(--line); color:var(--dim); font-size:11px; }
+  footer a { color:var(--muted); text-underline-offset:3px; }
+  .toast { position:fixed; right:18px; bottom:18px; z-index:60; max-width:min(360px,calc(100% - 36px)); padding:12px 16px; border:1px solid var(--line-strong); border-radius:10px; background:#1a241e; color:var(--text); box-shadow:var(--shadow); font-size:13px; opacity:0; transform:translateY(10px); pointer-events:none; transition:opacity .2s ease, transform .2s ease; }
+  .toast.show { opacity:1; transform:translateY(0); }
+
+  #test { position:fixed; inset:0; z-index:40; background:#000; overscroll-behavior:none; }
+  #surface { position:absolute; inset:0; overflow:hidden; }
+  #testProgress { position:absolute; top:0; left:0; z-index:43; width:100%; height:3px; transform-origin:left; background:var(--accent); transition:transform .25s ease, opacity .25s ease; }
+  #testUI {
+    position:absolute; top:max(18px,env(safe-area-inset-top)); left:50%; z-index:44;
+    width:min(600px,calc(100% - 28px)); transform:translateX(-50%); transition:opacity .24s ease, transform .24s ease;
+  }
+  #testUI.hide { opacity:0; transform:translate(-50%,-10px); pointer-events:none; }
+  .test-hud { padding:14px; border:1px solid rgba(255,255,255,.18); border-radius:14px; background:rgba(7,10,8,.84); color:#fff; box-shadow:0 14px 46px rgba(0,0,0,.24); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  .hud-copy { display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:start; }
+  .hud-step { color:#b9ec8b; font:650 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .hud-copy b { display:block; font-size:15px; }
+  .hud-copy span { display:block; margin-top:2px; color:#b8c0bb; font-size:11px; }
+  .hud-status { color:#9da8a1; font:600 10px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .hud-status.pass { color:#b9ec8b; }
+  .hud-status.issue { color:#ff9b8f; }
+  .hud-actions { display:grid; grid-template-columns:40px 1fr 1fr 40px; gap:7px; margin-top:12px; }
+  .hud-button { min-height:40px; border:1px solid rgba(255,255,255,.16); border-radius:9px; background:rgba(255,255,255,.07); color:#fff; font-size:12px; font-weight:700; cursor:pointer; }
+  .hud-button:hover { background:rgba(255,255,255,.13); }
+  .hud-button.pass { background:#b9ec8b; color:#17210f; border-color:#b9ec8b; }
+  .hud-button.issue { color:#ffb0a7; border-color:rgba(255,155,143,.42); }
+  #testHint { margin:8px 0 0; text-align:center; color:rgba(255,255,255,.55); font-size:10px; }
+
+  .solid-white { background:#fff; }
+  .solid-black { background:#000; }
+  .solid-red { background:#f00; }
+  .solid-green { background:#0f0; }
+  .solid-blue { background:#00f; }
+  .solid-cyan { background:#0ff; }
+  .solid-magenta { background:#f0f; }
+  .solid-yellow { background:#ff0; }
+  .solid-gray-50 { background:#808080; }
+  .solid-gray-25 { background:#404040; }
+  .gradient-test { background:linear-gradient(90deg,#000 0%,#fff 100%); }
+  .grid-test { background-color:#080808; background-image:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 40px); }
+  .text-test { padding:clamp(62px,9vh,120px) clamp(22px,5vw,86px); overflow:auto !important; background:#fff; color:#070707; font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; }
+  .text-test p { margin:0 0 16px; line-height:1.5; }
+  .s10 { font-size:10px; } .s12 { font-size:12px; } .s14 { font-size:14px; } .s18 { font-size:18px; }
+  .motion-test { background:#d8d8d8; }
+  .motion-test::before { content:""; position:absolute; inset:0; background-image:linear-gradient(rgba(0,0,0,.11) 1px,transparent 1px); background-size:100% 32px; }
+  .motion-lane { position:absolute; left:0; right:0; height:64px; }
+  .motion-lane:nth-child(1) { top:26%; }
+  .motion-lane:nth-child(2) { top:48%; }
+  .motion-lane:nth-child(3) { top:70%; }
+  .motion-runner { position:absolute; width:178px; height:58px; display:grid; grid-template-columns:58px 1fr; align-items:center; background:#0b0b0b; color:#fff; animation:scan 2.8s linear infinite; box-shadow:0 0 0 1px rgba(255,255,255,.75); }
+  .motion-lane:nth-child(2) .motion-runner { animation-duration:2s; animation-delay:-.7s; background:#fff; color:#000; box-shadow:0 0 0 1px #000; }
+  .motion-lane:nth-child(3) .motion-runner { animation-duration:1.45s; animation-delay:-1.1s; }
+  .runner-block { height:100%; background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 8px); }
+  .motion-runner b { padding-left:13px; font:700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  @keyframes scan { from { transform:translateX(-190px); } to { transform:translateX(calc(100vw + 12px)); } }
+
+  @media (max-width:800px) {
+    .wrap { width:min(100% - 28px,680px); }
+    .site-head { padding:17px 0; }
+    .privacy { font-size:0; }
+    .privacy::after { content:"OFFLINE"; font-size:10px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .hero { grid-template-columns:1fr; gap:36px; padding:58px 0 48px; }
+    h1 { font-size:clamp(46px,14vw,68px); }
+    .lead { margin-top:22px; }
+    .diagnostics { grid-template-columns:1fr 1fr; }
+    .diagnostic { min-height:132px; padding:20px 16px 18px 0; }
+    .diagnostic + .diagnostic { padding-left:16px; }
+    .diagnostic:nth-child(3) { border-left:0; border-top:1px solid var(--line); }
+    .diagnostic:nth-child(4) { border-top:1px solid var(--line); }
+    .section { padding-top:66px; }
+    .section-head, .instructions { grid-template-columns:1fr; gap:12px; }
+    .section-copy { grid-column:auto; }
+    .test-row { grid-template-columns:34px 1fr auto; gap:10px; }
+    .test-desc { grid-column:2 / -1; }
+    .decision-grid { grid-template-columns:1fr; }
+    .manual-item { grid-template-columns:1fr; gap:13px; }
+    .status-group { width:100%; }
+    .status-button { flex:1; }
+    .instructions { padding:48px 0 64px; }
+    footer { flex-direction:column; }
   }
 
-  #home { height:100%; overflow-y:auto; padding:48px 32px; }
-  .wrap { max-width:900px; margin:0 auto; }
-  h1 { font-size:28px; font-weight:700; margin-bottom:6px; }
-  .sub { color:#888; font-size:15px; margin-bottom:32px; }
-
-  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:32px; }
-  .stat { background:#1c1c1e; border:1px solid #2c2c2e; border-radius:10px; padding:16px; }
-  .stat .k { font-size:12px; color:#888; margin-bottom:6px; }
-  .stat .v { font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; }
-  .stat .n { font-size:11px; color:#666; margin-top:4px; line-height:1.4; }
-  .ok { color:#30d158; } .warn { color:#ffd60a; } .bad { color:#ff453a; }
-
-  .start {
-    display:block; width:100%; padding:18px; font-size:17px; font-weight:600;
-    background:#0a84ff; color:#fff; border:none; border-radius:10px; cursor:pointer;
-    margin-bottom:28px;
+  @media (max-width:480px) {
+    .date-fields { grid-template-columns:1fr; }
+    .panel { padding:21px; }
+    .test-row { padding-block:16px; }
+    .test-name { font-size:14px; }
+    .test-desc { font-size:12px; }
+    .report-actions { flex-wrap:wrap; }
+    .secondary.danger { margin-left:0; }
+    .hud-copy { grid-template-columns:auto 1fr; }
+    .hud-status { grid-column:2; }
+    .hud-actions { grid-template-columns:36px 1fr 1fr 36px; }
   }
-  .start:hover { background:#0a70d8; }
 
-  h2 { font-size:15px; font-weight:600; margin:24px 0 10px; color:#aaa; }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid #2a2a2c; vertical-align:top; }
-  th { color:#777; font-weight:500; font-size:12px; }
-  td:first-child { width:110px; color:#0a84ff; font-weight:600; white-space:nowrap; }
-  .keys { font-size:13px; color:#888; line-height:1.9; margin:20px 0 8px; }
-  kbd { background:#2c2c2e; border:1px solid #3a3a3c; border-radius:4px;
-        padding:2px 7px; font-family:inherit; font-size:12px; color:#ddd; }
-  .foot { color:#555; font-size:12px; margin-top:28px; line-height:1.7; }
-  .foot a { color:#0a84ff; text-decoration:none; }
-
-  #test { display:none; position:fixed; inset:0; }
-  #surface { position:absolute; inset:0; }
-  #label {
-    position:absolute; top:20px; left:50%; transform:translateX(-50%);
-    background:rgba(0,0,0,.72); color:#fff; padding:10px 20px; border-radius:8px;
-    font-size:14px; z-index:10; pointer-events:none; transition:opacity .3s;
-    text-align:center; line-height:1.5; backdrop-filter:blur(8px);
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    *, *::before, *::after { transition-duration:.01ms !important; }
   }
-  #label b { font-size:15px; }
-  #label span { color:#aaa; font-size:12px; }
-  #label.hide { opacity:0; }
-
-  .grad { background:linear-gradient(to right,#000,#fff); }
-  .grid-t {
-    background-color:#000;
-    background-image:
-      repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 40px),
-      repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 40px);
-  }
-  .text-t { background:#fff; color:#000; padding:6vh 4vw; overflow:auto; }
-  .text-t p { margin-bottom:14px; line-height:1.5; }
-  .s10{font-size:10px}.s12{font-size:12px}.s14{font-size:14px}.s18{font-size:18px}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
 
-<div id="home"><div class="wrap">
-  <h1>모니터 검수 도구</h1>
-  <p class="sub">불량화소 · 빛샘 · 균일도 · 밴딩 · 주사율 — 새 모니터를 받으면 반품 기한 안에 확인하세요</p>
+<div id="home">
+  <header class="wrap site-head">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span> Monitor Check</div>
+    <div class="privacy">설치 없음 · 수집 없음 · 로컬 저장</div>
+  </header>
 
-  <div class="stats">
-    <div class="stat">
-      <div class="k">브라우저 인식 해상도</div>
-      <div class="v" id="res">—</div>
-      <div class="n">OS 스케일링이 걸려 있으면 패널 실해상도와 다를 수 있습니다. 실제 값은 OS 디스플레이 설정에서 확인하세요.</div>
-    </div>
-    <div class="stat">
-      <div class="k">측정 주사율</div>
-      <div class="v" id="hz">측정 중…</div>
-      <div class="n">모니터 사양과 일치해야 합니다. 60Hz로 나오면 케이블·포트·설정을 점검하세요.</div>
-    </div>
-    <div class="stat">
-      <div class="k">픽셀 배율</div>
-      <div class="v" id="dpr">—</div>
-      <div class="n">1.0 초과면 HiDPI 스케일링이 동작 중입니다.</div>
-    </div>
-  </div>
+  <main id="main">
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">Display acceptance test / 2026</p>
+        <h1 id="hero-title">받자마자,<br>화면부터 끝까지.</h1>
+        <p class="lead">불량화소만 보고 끝내지 마세요. 화면 14단계와 포트·전원·물리 상태를 기록하고, 반품 기한의 절반 전에 판단하세요.</p>
+      </div>
+      <aside class="launch-card" aria-label="화면 검사 진행 상태">
+        <div class="launch-top">
+          <span class="launch-label">화면 검사 진행률</span>
+          <span class="launch-count" id="visualCount">0 / 14</span>
+        </div>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="homeProgress"></div></div>
+        <button class="primary" id="startButton" type="button">
+          <span id="startLabel">전체화면 검사 시작</span><span class="arrow" aria-hidden="true">↗</span>
+        </button>
+        <p class="resume-note" id="resumeNote">약 5분 · 결과는 이 브라우저에만 저장됩니다</p>
+      </aside>
+    </section>
 
-  <button class="start" onclick="begin()">전체화면으로 검사 시작</button>
+    <dl class="wrap diagnostics" aria-label="현재 디스플레이 진단 정보">
+      <div class="diagnostic">
+        <dt>추정 출력 해상도</dt>
+        <dd id="resolution">—</dd>
+        <p>CSS 화면 크기 × 픽셀 배율. 패널 원해상도는 OS 설정에서 다시 확인하세요.</p>
+      </div>
+      <div class="diagnostic">
+        <dt>브라우저 측정 주사율</dt>
+        <dd id="refreshRate">측정 중…</dd>
+        <p>탭이 활성화된 상태의 근사값입니다. <button class="text-button" id="remeasure" type="button">다시 측정</button></p>
+      </div>
+      <div class="diagnostic">
+        <dt>픽셀 배율</dt>
+        <dd id="pixelRatio">—</dd>
+        <p>1.0 초과면 HiDPI 스케일링이 동작 중입니다.</p>
+      </div>
+      <div class="diagnostic">
+        <dt>전체화면 API</dt>
+        <dd id="fullscreenSupport">—</dd>
+        <p>미지원 기기에서도 브라우저 영역을 채워 검사를 진행합니다.</p>
+      </div>
+    </dl>
 
-  <h2>검사 순서 — 각 화면에서 볼 것</h2>
-  <table>
-    <tr><th>화면</th><th>확인 항목</th></tr>
-    <tr><td>흰색</td><td><b>암점</b> — 검거나 색이 다른 점. 화면 가까이에서 전체를 훑으세요.</td></tr>
-    <tr><td>검정</td><td><b>휘점</b> + <b>백라이트 빛샘</b>. 반드시 <b>불을 끄고</b> 보세요. 모서리 빛샘이 핵심.</td></tr>
-    <tr><td>빨강·녹색·파랑</td><td>서브픽셀 단위 불량. 한 색에서만 보이는 점이 있는지.</td></tr>
-    <tr><td>시안·마젠타·노랑</td><td>서브픽셀 2개 조합 불량 검출.</td></tr>
-    <tr><td>회색</td><td><b>화면 균일도</b> — 얼룩, 밝기 편차, 부분적 색 틀어짐(빨강기·초록기).</td></tr>
-    <tr><td>그라데이션</td><td><b>밴딩</b> — 부드러워야 할 곳에 계단 줄무늬가 보이는지.</td></tr>
-    <tr><td>격자</td><td>기하 왜곡, 화면 끝 흐려짐, 픽셀 정렬 상태.</td></tr>
-    <tr><td>텍스트</td><td>실사용 선명도. 작은 글자가 읽히는지, 글자 테두리에 색번짐이 있는지.</td></tr>
-  </table>
+    <section class="wrap section" aria-labelledby="visual-heading">
+      <div class="section-head">
+        <div class="section-index">01 / SCREEN</div>
+        <div>
+          <h2 id="visual-heading">픽셀에서 움직임까지,<br>보이는 문제를 찾습니다.</h2>
+          <p class="section-copy">각 화면에서 <strong>정상</strong> 또는 <strong>문제 발견</strong>을 기록하세요. 안내 패널은 4초 뒤 사라지며 화면을 누르거나 <kbd>H</kbd>로 다시 표시할 수 있습니다.</p>
+        </div>
+      </div>
+      <div class="test-list" id="visualList"></div>
+    </section>
 
-  <h2>이 도구로 확인할 수 없는 것</h2>
-  <table>
-    <tr><td>USB-C PD</td><td>노트북 연결 후 OS 전원 정보에서 실제 공급 W 확인. 부족하면 단일 케이블 운용 불가</td></tr>
-    <tr><td>포트 전수</td><td>HDMI · DP · USB-C를 각각 연결해보고, USB 허브 포트에 주변기기 연결</td></tr>
-    <tr><td>물리 상태</td><td>스탠드 높이·틸트·스위블 동작, 흔들림, 스크래치, 구성품 누락</td></tr>
-    <tr><td>발열·잔상</td><td>며칠 사용 후 재확인. <b>반품 마감일까지 끌지 말고 절반 시점에 판단하세요</b></td></tr>
-  </table>
+    <section class="wrap section" id="decision" aria-labelledby="decision-heading">
+      <div class="section-head">
+        <div class="section-index">02 / DECIDE</div>
+        <div>
+          <h2 id="decision-heading">마감일이 아니라,<br>절반 지점에 결정합니다.</h2>
+          <p class="section-copy">판매자가 확정한 수령일과 반품 마감일을 입력하면 중간 판단일을 계산합니다. 정책 문구와 주문 화면을 별도로 캡처해 두세요.</p>
+        </div>
+      </div>
+      <div class="decision-grid">
+        <div class="panel">
+          <h3>반품 일정</h3>
+          <p class="panel-intro">날짜는 서버로 전송되지 않고 이 브라우저에만 남습니다.</p>
+          <div class="date-fields">
+            <label>제품 수령일<input type="date" id="receivedDate"></label>
+            <label>판매자 확정 마감일<input type="date" id="returnDate"></label>
+          </div>
+          <div class="date-result" id="dateResult" aria-live="polite">
+            <span>권장 최종 판단일</span>
+            <strong>날짜를 입력하세요</strong>
+            <p>판매자 고지 마감일이 이 계산보다 항상 우선합니다.</p>
+          </div>
+        </div>
+        <aside class="panel verdict" id="verdict" aria-live="polite">
+          <div>
+            <div class="verdict-kicker" id="verdictKicker">INSPECTION OPEN</div>
+            <h3 class="verdict-title" id="verdictTitle">아직 판단할 단계가 아닙니다.</h3>
+            <p class="verdict-copy" id="verdictCopy">화면 검사와 장비 점검 결과를 기록하면 여기에서 남은 항목과 문제를 모아 보여줍니다.</p>
+          </div>
+          <div class="report-actions">
+            <button class="secondary" id="copyReport" type="button">결과 복사</button>
+            <button class="secondary danger" id="resetResults" type="button">기록 초기화</button>
+          </div>
+        </aside>
+      </div>
+    </section>
 
-  <div class="keys">
-    <kbd>→</kbd> <kbd>Space</kbd> 다음 &nbsp;·&nbsp;
-    <kbd>←</kbd> 이전 &nbsp;·&nbsp;
-    <kbd>H</kbd> 안내문 숨기기 &nbsp;·&nbsp;
-    <kbd>Esc</kbd> 종료 &nbsp;·&nbsp;
-    화면 클릭으로도 넘어갑니다
-  </div>
+    <section class="wrap section" aria-labelledby="manual-heading">
+      <div class="section-head">
+        <div class="section-index">03 / HARDWARE</div>
+        <div>
+          <h2 id="manual-heading">브라우저 밖에서<br>여섯 가지를 더 봅니다.</h2>
+          <p class="section-copy">화면이 정상이어도 케이블·포트·전원·외관 문제는 반품 사유가 됩니다. 연결을 바꿔 가며 하나씩 확인하세요.</p>
+        </div>
+      </div>
+      <div class="manual-list" id="manualList"></div>
+    </section>
 
-  <p class="foot">
-    브라우저에서 완전히 오프라인으로 동작합니다. 외부 요청·수집 없음.<br>
-    MIT License · 이슈와 PR 환영합니다.
-  </p>
-</div></div>
+    <section class="wrap instructions" aria-labelledby="keys-heading">
+      <div class="section-index" id="keys-heading">KEYBOARD</div>
+      <div>
+        <div class="key-line">
+          <kbd>→</kbd> <kbd>Space</kbd> 다음 &nbsp; <kbd>←</kbd> 이전 &nbsp;
+          <kbd>P</kbd> 정상 &nbsp; <kbd>F</kbd> 문제 &nbsp; <kbd>H</kbd> 안내 &nbsp; <kbd>Esc</kbd> 종료
+        </div>
+        <p class="fine-print"><strong>검사 전:</strong> 패널을 20분 정도 켜 두고 브라우저 줌을 100%로 맞춘 뒤 HDR·True Tone·Night Shift 같은 자동 색상 보정을 끄세요. <strong>측정 한계:</strong> 주사율은 브라우저 렌더링 간격의 근사값이므로 OS 표시 설정과 함께 확인해야 합니다. 빛샘은 어두운 방에서 실제 눈으로 판단하고, 사진의 과장된 노출만으로 결론 내리지 마세요.</p>
+      </div>
+    </section>
+  </main>
 
-<div id="test">
-  <div id="surface"></div>
-  <div id="label"></div>
+  <footer class="wrap">
+    <span>모든 검사 기록은 브라우저의 localStorage에만 저장됩니다.</span>
+    <span><a href="https://github.com/euuuuuuan/monitor-check">GitHub</a> · MIT License</span>
+  </footer>
 </div>
+
+<section id="test" hidden aria-label="전체화면 모니터 검사">
+  <div id="surface"></div>
+  <div id="testProgress" aria-hidden="true"></div>
+  <div id="testUI">
+    <div class="test-hud">
+      <div class="hud-copy">
+        <span class="hud-step" id="hudStep">01 / 14</span>
+        <div><b id="hudName">흰색</b><span id="hudNote">암점을 찾으세요</span></div>
+        <span class="hud-status" id="hudStatus">미확인</span>
+      </div>
+      <div class="hud-actions">
+        <button class="hud-button" id="previousButton" type="button" aria-label="이전 화면">←</button>
+        <button class="hud-button pass" id="passButton" type="button">정상 · P</button>
+        <button class="hud-button issue" id="issueButton" type="button">문제 · F</button>
+        <button class="hud-button" id="nextButton" type="button" aria-label="다음 화면">→</button>
+      </div>
+    </div>
+    <p id="testHint">4초 뒤 안내가 숨겨집니다 · 화면을 누르면 다시 표시</p>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px;color:#fff">이 도구는 검사를 진행하고 결과를 저장하기 위해 JavaScript가 필요합니다.</p></noscript>
 
 <script>
 const steps = [
-  { name:'흰색',        note:'암점(검은 점)을 찾으세요',                    css:'background:#fff' },
-  { name:'검정',        note:'불을 끄고 — 휘점 + 모서리 빛샘',              css:'background:#000' },
-  { name:'빨강',        note:'R 서브픽셀 불량',                            css:'background:#f00' },
-  { name:'녹색',        note:'G 서브픽셀 불량',                            css:'background:#0f0' },
-  { name:'파랑',        note:'B 서브픽셀 불량',                            css:'background:#00f' },
-  { name:'시안',        note:'G+B 조합',                                   css:'background:#0ff' },
-  { name:'마젠타',      note:'R+B 조합',                                   css:'background:#f0f' },
-  { name:'노랑',        note:'R+G 조합',                                   css:'background:#ff0' },
-  { name:'회색 50%',    note:'균일도 — 얼룩·밝기 편차·색 틀어짐',           css:'background:#808080' },
-  { name:'회색 25%',    note:'어두운 영역 균일도',                          css:'background:#404040' },
-  { name:'그라데이션',  note:'밴딩(계단 줄무늬) 확인',                      cls:'grad' },
-  { name:'격자',        note:'직선이 곧은지, 화면 끝이 흐려지지 않는지',    cls:'grid-t' },
-  { name:'텍스트',      note:'선명도 — 작은 글자까지 읽히는지',             cls:'text-t', html:`
-      <p class="s18">18px — 기본 UI 글자 크기입니다. 획이 뭉치지 않아야 합니다.</p>
-      <p class="s14">14px — 코드 편집기 기본 크기입니다. const pixels = 5120 * 2160; // 11,059,200</p>
-      <p class="s12">12px — 사이드바·터미널 크기입니다. 이 줄이 편하게 읽히면 픽셀 밀도가 충분한 겁니다.</p>
-      <p class="s10">10px — 한계 크기입니다. 읽히긴 해야 하지만 눈이 피로하면 정상입니다. 글자 테두리에 빨강/파랑 색번짐이 보이면 서브픽셀 렌더링 문제입니다.</p>
-      <p class="s14">가나다라마바사아자차카타파하 · ABCDEFGHIJKLM · 0123456789 · ||||||||||||||||||||</p>
-      <p class="s12">세로줄(|)의 굵기가 일정해야 합니다. 일부만 굵거나 흐리면 픽셀 정렬 문제입니다.</p>` }
+  { name:'흰색', group:'불량화소', note:'가까이에서 전체를 훑으며 검거나 색이 다른 암점을 찾으세요.', short:'암점과 색이 다른 픽셀', cls:'solid-white' },
+  { name:'검정', group:'빛샘', note:'불을 끄고 휘점과 모서리 백라이트 빛샘을 확인하세요.', short:'휘점과 모서리 빛샘', cls:'solid-black' },
+  { name:'빨강', group:'서브픽셀', note:'빨강에서만 보이는 점이나 어두운 픽셀을 찾으세요.', short:'R 서브픽셀 불량', cls:'solid-red' },
+  { name:'녹색', group:'서브픽셀', note:'녹색에서만 보이는 점이나 어두운 픽셀을 찾으세요.', short:'G 서브픽셀 불량', cls:'solid-green' },
+  { name:'파랑', group:'서브픽셀', note:'파랑에서만 보이는 점이나 어두운 픽셀을 찾으세요.', short:'B 서브픽셀 불량', cls:'solid-blue' },
+  { name:'시안', group:'혼합색', note:'녹색과 파랑 서브픽셀 조합의 이상을 확인하세요.', short:'G+B 조합 불량', cls:'solid-cyan' },
+  { name:'마젠타', group:'혼합색', note:'빨강과 파랑 서브픽셀 조합의 이상을 확인하세요.', short:'R+B 조합 불량', cls:'solid-magenta' },
+  { name:'노랑', group:'혼합색', note:'빨강과 녹색 서브픽셀 조합의 이상을 확인하세요.', short:'R+G 조합 불량', cls:'solid-yellow' },
+  { name:'회색 50%', group:'균일도', note:'얼룩, 밝기 편차와 부분적인 색 틀어짐을 확인하세요.', short:'밝기·색 균일도', cls:'solid-gray-50' },
+  { name:'회색 25%', group:'균일도', note:'어두운 영역의 얼룩, 세로줄과 색 편차를 확인하세요.', short:'어두운 영역 균일도', cls:'solid-gray-25' },
+  { name:'그라데이션', group:'계조', note:'검정에서 흰색까지 계단 같은 줄무늬 없이 부드러운지 보세요.', short:'밴딩과 계조 끊김', cls:'gradient-test' },
+  { name:'격자', group:'기하', note:'직선이 곧고 화면 가장자리까지 굵기와 초점이 일정한지 보세요.', short:'왜곡·가장자리 초점', cls:'grid-test' },
+  { name:'텍스트', group:'선명도', note:'작은 글자의 획과 세로줄이 뭉치거나 색 번짐 없이 읽히는지 보세요.', short:'작은 글자와 색 번짐', cls:'text-test', html:`
+    <p class="s18">18px — 기본 UI 글자입니다. 획이 뭉치지 않아야 합니다.</p>
+    <p class="s14">14px — 코드 편집기 크기입니다. const pixels = 5120 * 2160; // 11,059,200</p>
+    <p class="s12">12px — 사이드바·터미널 크기입니다. 가볍게 읽혀야 장시간 작업이 편합니다.</p>
+    <p class="s10">10px — 한계 크기입니다. 글자 가장자리의 빨강·파랑 번짐을 확인하세요.</p>
+    <p class="s14">가나다라마바사아자차카타파하 · ABCDEFGHIJKLM · 0123456789</p>
+    <p class="s12">|||||||||||||||||||| · IIIIIIIIIIIIIIII · 1111111111111111</p>` },
+  { name:'움직임', group:'잔상', note:'OSD 응답속도 단계를 바꾸며 꼬리 잔상과 밝은 역잔상을 비교하세요.', short:'잔상·오버드라이브', cls:'motion-test', html:`
+    <div class="motion-lane"><div class="motion-runner"><span class="runner-block"></span><b>SLOW</b></div></div>
+    <div class="motion-lane"><div class="motion-runner"><span class="runner-block"></span><b>MID</b></div></div>
+    <div class="motion-lane"><div class="motion-runner"><span class="runner-block"></span><b>FAST</b></div></div>` }
 ];
 
-let i = 0, on = false;
-const test = document.getElementById('test');
-const home = document.getElementById('home');
-const surf = document.getElementById('surface');
-const lab  = document.getElementById('label');
-let hideTimer;
+const manualChecks = [
+  { id:'signal', name:'원해상도 · 목표 주사율 · 케이블', detail:'OS 디스플레이 설정에서 구매 사양의 해상도와 주사율을 확인하고 USB-C, DP, HDMI를 각각 시험합니다.' },
+  { id:'power', name:'USB-C PD 실제 공급 전력', detail:'macOS 시스템 정보 › 전원에서 어댑터 와트 수를 확인합니다. 고부하 중 충전 유지 여부도 봅니다.' },
+  { id:'ports', name:'전체 포트 · USB 허브', detail:'각 영상 입력과 USB-A 허브에 키보드·마우스·저장장치를 연결해 인식과 끊김을 확인합니다.' },
+  { id:'physical', name:'외관 · 스탠드 · 구성품', detail:'스크래치, 패널 들뜸, 흔들림, 높이·틸트·스위블, 나사와 케이블 누락을 확인합니다.' },
+  { id:'heat', name:'발열 · 소음 · 며칠 뒤 재검', detail:'2시간 이상 사용한 뒤 발열, 고주파음, 화면 잔상과 새로 생긴 불량화소를 반품 중간점 전에 다시 봅니다.' },
+  { id:'policy', name:'반품 · 보증 조건 증빙', detail:'반품 기산점과 마감일, 설치비 공제, 픽셀 판정 기준, 보증 시작일을 주문 화면과 판매자 답변으로 남깁니다.' }
+];
 
-function draw() {
-  const s = steps[i];
-  surf.className = s.cls || '';
-  surf.style.cssText = s.css || '';
-  surf.innerHTML = s.html || '';
-  lab.classList.remove('hide');
-  lab.innerHTML = `<b>${i+1}/${steps.length} · ${s.name}</b><br><span>${s.note}</span>`;
+const STORAGE_KEY = 'monitor-check-v2';
+const defaultState = () => ({
+  visual:Array(steps.length).fill('pending'),
+  manual:Object.fromEntries(manualChecks.map(item => [item.id,'pending'])),
+  receivedDate:'', returnDate:'', updatedAt:''
+});
+
+function loadState() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!parsed) return defaultState();
+    const base = defaultState();
+    return {
+      ...base,
+      ...parsed,
+      visual:base.visual.map((_,index) => ['pass','issue'].includes(parsed.visual?.[index]) ? parsed.visual[index] : 'pending'),
+      manual:Object.fromEntries(manualChecks.map(item => [item.id,['pass','issue','na'].includes(parsed.manual?.[item.id]) ? parsed.manual[item.id] : 'pending']))
+    };
+  } catch (_) { return defaultState(); }
+}
+
+let state = loadState();
+let currentStep = Math.max(0,state.visual.findIndex(value => value === 'pending'));
+if (currentStep < 0) currentStep = 0;
+let testing = false;
+let hideTimer;
+let toastTimer;
+let resetArmed = false;
+
+const $ = id => document.getElementById(id);
+const home = $('home');
+const test = $('test');
+const surface = $('surface');
+const testUI = $('testUI');
+
+function saveState() {
+  state.updatedAt = new Date().toISOString();
+  try { localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); } catch (_) {}
+}
+
+function statusLabel(status) {
+  return status === 'pass' ? '정상' : status === 'issue' ? '문제' : status === 'na' ? '해당 없음' : '미확인';
+}
+
+function renderVisualList() {
+  $('visualList').innerHTML = steps.map((step,index) => `
+    <div class="test-row">
+      <span class="test-num">${String(index + 1).padStart(2,'0')}</span>
+      <span class="test-name">${step.name}</span>
+      <span class="test-desc">${step.short}</span>
+      <span class="test-state ${state.visual[index]}">${statusLabel(state.visual[index])}</span>
+    </div>`).join('');
+}
+
+function renderManualList() {
+  $('manualList').innerHTML = manualChecks.map(item => `
+    <div class="manual-item">
+      <div><h3>${item.name}</h3><p>${item.detail}</p></div>
+      <div class="status-group" role="group" aria-label="${item.name} 결과">
+        ${['pending','pass','issue','na'].map(status => `<button class="status-button" type="button" data-check="${item.id}" data-status="${status}" aria-pressed="${state.manual[item.id] === status}">${statusLabel(status)}</button>`).join('')}
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('[data-check]').forEach(button => button.addEventListener('click',() => {
+    state.manual[button.dataset.check] = button.dataset.status;
+    saveState();
+    renderAll();
+  }));
+}
+
+function counts(values) {
+  return {
+    pass:values.filter(value => value === 'pass').length,
+    issue:values.filter(value => value === 'issue').length,
+    na:values.filter(value => value === 'na').length,
+    complete:values.filter(value => value !== 'pending').length
+  };
+}
+
+function renderVerdict() {
+  const visual = counts(state.visual);
+  const manualValues = manualChecks.map(item => state.manual[item.id]);
+  const manual = counts(manualValues);
+  const totalIssues = visual.issue + manual.issue;
+  const totalComplete = visual.complete + manual.complete;
+  const total = steps.length + manualChecks.length;
+  const verdict = $('verdict');
+  verdict.classList.remove('issue','done');
+
+  if (totalIssues > 0) {
+    verdict.classList.add('issue');
+    $('verdictKicker').textContent = `${totalIssues} ISSUE${totalIssues > 1 ? 'S' : ''} FOUND`;
+    $('verdictTitle').textContent = '문제가 발견됐습니다.';
+    $('verdictCopy').textContent = '사진·영상과 연결 조건을 남기고 반품 기한 전에 판매자에게 판정 기준을 확인하세요.';
+  } else if (totalComplete === total) {
+    verdict.classList.add('done');
+    $('verdictKicker').textContent = 'INSPECTION COMPLETE';
+    $('verdictTitle').textContent = '모든 점검이 정상입니다.';
+    $('verdictCopy').textContent = '며칠 사용 후 발열과 새 불량화소를 한 번 더 확인하면 최종 판단 근거가 충분합니다.';
+  } else if (visual.complete === steps.length) {
+    verdict.classList.add('done');
+    $('verdictKicker').textContent = 'SCREEN COMPLETE';
+    $('verdictTitle').textContent = '화면 검사는 끝났습니다.';
+    $('verdictCopy').textContent = `장비 점검 ${manualChecks.length - manual.complete}개를 마치면 최종 결과를 정리할 수 있습니다.`;
+  } else {
+    $('verdictKicker').textContent = totalComplete ? 'INSPECTION IN PROGRESS' : 'INSPECTION OPEN';
+    $('verdictTitle').textContent = totalComplete ? `${total - totalComplete}개 항목이 남았습니다.` : '아직 판단할 단계가 아닙니다.';
+    $('verdictCopy').textContent = totalComplete ? '미확인 항목을 끝내고 문제 발견 항목이 없는지 확인하세요.' : '화면 검사와 장비 점검 결과를 기록하면 남은 항목과 문제를 모아 보여줍니다.';
+  }
+}
+
+function renderProgress() {
+  const visual = counts(state.visual);
+  $('visualCount').textContent = `${visual.complete} / ${steps.length}`;
+  $('homeProgress').style.width = `${(visual.complete / steps.length) * 100}%`;
+  $('startLabel').textContent = visual.complete ? (visual.complete === steps.length ? '화면 검사 다시 보기' : '화면 검사 이어하기') : '전체화면 검사 시작';
+  $('resumeNote').textContent = visual.complete ? `${visual.pass} 정상 · ${visual.issue} 문제 · ${steps.length - visual.complete} 미확인` : '약 5분 · 결과는 이 브라우저에만 저장됩니다';
+}
+
+function renderAll() {
+  renderVisualList();
+  renderManualList();
+  renderProgress();
+  renderVerdict();
+  renderDateResult();
+}
+
+function showToast(message) {
+  const toast = $('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'),2600);
+}
+
+function showTestUI(autoHide = true) {
+  testUI.classList.remove('hide');
+  $('testProgress').style.opacity = '1';
   clearTimeout(hideTimer);
-  hideTimer = setTimeout(() => lab.classList.add('hide'), 2600);
+  if (autoHide) hideTimer = setTimeout(hideTestUI,4000);
+}
+
+function hideTestUI() {
+  testUI.classList.add('hide');
+  $('testProgress').style.opacity = '0';
+}
+
+function drawStep() {
+  const step = steps[currentStep];
+  surface.className = step.cls;
+  surface.innerHTML = step.html || '';
+  $('hudStep').textContent = `${String(currentStep + 1).padStart(2,'0')} / ${steps.length}`;
+  $('hudName').textContent = step.name;
+  $('hudNote').textContent = step.note;
+  $('hudStatus').textContent = statusLabel(state.visual[currentStep]);
+  $('hudStatus').className = `hud-status ${state.visual[currentStep]}`;
+  $('testProgress').style.transform = `scaleX(${(currentStep + 1) / steps.length})`;
+  showTestUI();
 }
 
 function begin() {
-  on = true; i = 0;
-  home.style.display = 'none';
-  test.style.display = 'block';
-  if (document.documentElement.requestFullscreen) {
-    document.documentElement.requestFullscreen().catch(()=>{});
+  const pending = state.visual.findIndex(value => value === 'pending');
+  currentStep = pending >= 0 ? pending : 0;
+  testing = true;
+  document.body.classList.add('testing');
+  home.hidden = true;
+  test.hidden = false;
+  test.setAttribute('aria-hidden','false');
+  drawStep();
+  if (test.requestFullscreen) test.requestFullscreen().catch(() => showToast('브라우저 영역에서 검사를 시작했습니다.'));
+}
+
+function stop(scrollToDecision = false) {
+  testing = false;
+  document.body.classList.remove('testing');
+  clearTimeout(hideTimer);
+  test.hidden = true;
+  test.setAttribute('aria-hidden','true');
+  home.hidden = false;
+  renderAll();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (scrollToDecision) requestAnimationFrame(() => $('decision').scrollIntoView({behavior:'smooth'}));
+}
+
+function move(delta) {
+  currentStep = (currentStep + delta + steps.length) % steps.length;
+  drawStep();
+}
+
+function mark(status) {
+  state.visual[currentStep] = status;
+  saveState();
+  $('hudStatus').textContent = statusLabel(status);
+  $('hudStatus').className = `hud-status ${status}`;
+  if (currentStep === steps.length - 1) {
+    setTimeout(() => stop(true),280);
+  } else {
+    setTimeout(() => move(1),220);
   }
-  draw();
 }
 
-function stop() {
-  on = false;
-  test.style.display = 'none';
-  home.style.display = 'block';
-  if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
-}
-
-function move(d) {
-  i = (i + d + steps.length) % steps.length;
-  draw();
-}
-
-document.addEventListener('keydown', e => {
-  if (!on) { if (e.key === 'Enter') begin(); return; }
-  if (e.key === 'Escape') { stop(); }
-  else if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); move(1); }
-  else if (e.key === 'ArrowLeft') { move(-1); }
-  else if (e.key.toLowerCase() === 'h') { lab.classList.toggle('hide'); }
-});
-test.addEventListener('click', e => {
-  if (e.target.closest('.text-t')) return;
-  move(1);
-});
-document.addEventListener('fullscreenchange', () => {
-  if (!document.fullscreenElement && on) stop();
-});
-
-const dpr = window.devicePixelRatio || 1;
-document.getElementById('dpr').textContent = dpr.toFixed(2) + '×';
-document.getElementById('res').textContent =
-  `${Math.round(screen.width*dpr)} × ${Math.round(screen.height*dpr)}`;
-
-let frames = 0, t0 = null;
-function tick(t) {
-  if (t0 === null) t0 = t;
-  frames++;
-  if (t - t0 >= 1500) {
-    const hz = Math.round(frames / ((t - t0) / 1000));
-    const el = document.getElementById('hz');
-    el.textContent = hz + ' Hz';
-    el.className = 'v ' + (hz >= 95 ? 'ok' : hz >= 70 ? 'warn' : 'bad');
+function renderDateResult() {
+  const received = state.receivedDate ? new Date(`${state.receivedDate}T12:00:00`) : null;
+  const deadline = state.returnDate ? new Date(`${state.returnDate}T12:00:00`) : null;
+  const strong = $('dateResult').querySelector('strong');
+  const detail = $('dateResult').querySelector('p');
+  if (!received || !deadline) {
+    strong.textContent = '날짜를 입력하세요';
+    detail.textContent = '판매자 고지 마감일이 이 계산보다 항상 우선합니다.';
     return;
   }
-  requestAnimationFrame(tick);
+  if (deadline < received) {
+    strong.textContent = '날짜 순서를 확인하세요';
+    detail.textContent = '반품 마감일은 제품 수령일보다 뒤여야 합니다.';
+    return;
+  }
+  const rangeDays = Math.round((deadline.getTime() - received.getTime()) / 86400000);
+  const midpoint = new Date(received);
+  midpoint.setDate(midpoint.getDate() + Math.max(0,Math.floor(rangeDays / 2) - 1));
+  const daysLeft = Math.ceil((deadline.getTime() - Date.now()) / 86400000);
+  strong.textContent = new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(midpoint);
+  detail.textContent = daysLeft >= 0 ? `입력한 마감일까지 약 ${daysLeft}일 남았습니다. 판매자 고지 날짜가 우선합니다.` : `입력한 마감일이 ${Math.abs(daysLeft)}일 지났습니다.`;
 }
-requestAnimationFrame(tick);
+
+function changeDate() {
+  state.receivedDate = $('receivedDate').value;
+  state.returnDate = $('returnDate').value;
+  saveState();
+  renderDateResult();
+}
+
+function reportText() {
+  const visual = counts(state.visual);
+  const manualValues = manualChecks.map(item => state.manual[item.id]);
+  const manual = counts(manualValues);
+  const visualIssues = steps.filter((_,index) => state.visual[index] === 'issue').map(step => step.name);
+  const manualIssues = manualChecks.filter(item => state.manual[item.id] === 'issue').map(item => item.name);
+  return [
+    '[모니터 검수 결과]',
+    `기록 시각: ${new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short'}).format(new Date())}`,
+    `추정 출력: ${$('resolution').textContent} / 주사율: ${$('refreshRate').textContent} / DPR: ${$('pixelRatio').textContent}`,
+    `화면 검사: 정상 ${visual.pass}, 문제 ${visual.issue}, 미확인 ${steps.length - visual.complete}`,
+    `장비 점검: 정상 ${manual.pass}, 문제 ${manual.issue}, 해당 없음 ${manual.na}, 미확인 ${manualChecks.length - manual.complete}`,
+    `화면 문제: ${visualIssues.join(', ') || '없음'}`,
+    `장비 문제: ${manualIssues.join(', ') || '없음'}`,
+    `수령일: ${state.receivedDate || '미입력'} / 반품 마감일: ${state.returnDate || '미입력'}`,
+    '주의: 브라우저 측정값은 근사값이며 판매자 정책과 OS 표시 설정을 별도로 확인해야 합니다.'
+  ].join('\n');
+}
+
+async function copyReport() {
+  const text = reportText();
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (_) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+  }
+  showToast('검수 결과를 클립보드에 복사했습니다.');
+}
+
+function resetResults() {
+  if (!resetArmed) {
+    resetArmed = true;
+    $('resetResults').textContent = '한 번 더 눌러 초기화';
+    showToast('기록을 지우려면 초기화 버튼을 한 번 더 누르세요.');
+    setTimeout(() => {
+      resetArmed = false;
+      $('resetResults').textContent = '기록 초기화';
+    },3500);
+    return;
+  }
+  state = defaultState();
+  saveState();
+  $('receivedDate').value = '';
+  $('returnDate').value = '';
+  resetArmed = false;
+  $('resetResults').textContent = '기록 초기화';
+  renderAll();
+  showToast('검수 기록을 초기화했습니다.');
+}
+
+function measureRefreshRate() {
+  const target = $('refreshRate');
+  target.textContent = '측정 중…';
+  const intervals = [];
+  let previous;
+  function sample(time) {
+    if (previous !== undefined) {
+      const interval = time - previous;
+      if (interval > 3 && interval < 50) intervals.push(interval);
+    }
+    previous = time;
+    if (intervals.length < 90) {
+      requestAnimationFrame(sample);
+      return;
+    }
+    const sorted = [...intervals].sort((a,b) => a - b);
+    const trimmed = sorted.slice(Math.floor(sorted.length * .1),Math.ceil(sorted.length * .9));
+    const median = trimmed[Math.floor(trimmed.length / 2)];
+    target.textContent = `≈ ${Math.round(1000 / median)} Hz`;
+  }
+  requestAnimationFrame(sample);
+}
+
+function setupDiagnostics() {
+  const dpr = window.devicePixelRatio || 1;
+  $('pixelRatio').textContent = `${dpr.toFixed(2)}×`;
+  $('resolution').textContent = `${Math.round(screen.width * dpr)} × ${Math.round(screen.height * dpr)}`;
+  $('fullscreenSupport').textContent = test.requestFullscreen ? '지원' : '제한됨';
+  measureRefreshRate();
+}
+
+$('startButton').addEventListener('click',begin);
+$('previousButton').addEventListener('click',event => { event.stopPropagation(); move(-1); });
+$('nextButton').addEventListener('click',event => { event.stopPropagation(); move(1); });
+$('passButton').addEventListener('click',event => { event.stopPropagation(); mark('pass'); });
+$('issueButton').addEventListener('click',event => { event.stopPropagation(); mark('issue'); });
+$('remeasure').addEventListener('click',measureRefreshRate);
+$('copyReport').addEventListener('click',copyReport);
+$('resetResults').addEventListener('click',resetResults);
+$('receivedDate').addEventListener('change',changeDate);
+$('returnDate').addEventListener('change',changeDate);
+surface.addEventListener('click',() => showTestUI());
+
+document.addEventListener('keydown',event => {
+  if (!testing) {
+    if (event.key === 'Enter' && document.activeElement === document.body) begin();
+    return;
+  }
+  if (event.key === 'Escape') stop();
+  else if (event.key === 'ArrowRight' || event.key === ' ') { event.preventDefault(); move(1); }
+  else if (event.key === 'ArrowLeft') move(-1);
+  else if (event.key.toLowerCase() === 'p' || event.key === '1') mark('pass');
+  else if (event.key.toLowerCase() === 'f' || event.key === '2') mark('issue');
+  else if (event.key.toLowerCase() === 'h') testUI.classList.contains('hide') ? showTestUI(false) : hideTestUI();
+});
+
+document.addEventListener('fullscreenchange',() => {
+  if (!document.fullscreenElement && testing) stop();
+});
+
+document.addEventListener('visibilitychange',() => {
+  if (!document.hidden && !testing) measureRefreshRate();
+});
+
+$('receivedDate').value = state.receivedDate;
+$('returnDate').value = state.returnDate;
+test.setAttribute('aria-hidden','true');
+renderAll();
+setupDiagnostics();
 </script>
 </body>
 </html>
