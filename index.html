@@ -420,7 +420,7 @@
         </div>
         <aside class="panel verdict" id="verdict" aria-live="polite">
           <div>
-            <div class="verdict-kicker" id="verdictKicker">INSPECTION OPEN</div>
+            <div class="verdict-kicker" id="verdictKicker">검사 시작 전</div>
             <h3 class="verdict-title" id="verdictTitle">아직 판단할 단계가 아닙니다.</h3>
             <p class="verdict-copy" id="verdictCopy">화면 검사와 장비 점검 결과를 기록하면 여기에서 남은 항목과 문제를 모아 보여줍니다.</p>
           </div>
@@ -712,15 +712,35 @@ const sampleText = {
 };
 
 const koUi = {
-  title:'화면 검수 도구 — Monitor Check',skip:'본문으로 건너뛰기',language:'언어 선택',deviceSwitch:'검사할 화면 선택',desktop:'PC 모니터',mobile:'모바일',privacy:'설치 없음 · 수집 없음 · 로컬 저장',launch:'화면 검사 진행 상태',progress:'화면 검사 진행률',diagnostics:'브라우저 자동 진단 정보',refreshLabel:'브라우저 측정 주사율',refreshNote:'탭이 활성화된 상태의 근사값입니다.',remeasure:'다시 측정',measuring:'측정 중…',pixelRatio:'픽셀 배율',pixelRatioNote:'1.0 초과면 HiDPI 스케일링이 동작 중입니다.',decisionHeading:'마감일이 아니라,<br>절반 지점에 결정합니다.',decisionCopy:'판매자가 확정한 수령일과 반품 마감일을 입력하면 중간 판단일을 계산합니다. 정책 문구와 주문 화면을 별도로 캡처해 두세요.',scheduleTitle:'반품 일정',scheduleIntro:'날짜는 서버로 전송되지 않고 이 브라우저에만 남습니다.',received:'제품 수령일',deadline:'판매자 확정 마감일',decisionDate:'권장 최종 판단일',enterDate:'날짜를 입력하세요',datePriority:'판매자 고지 마감일이 이 계산보다 항상 우선합니다.',dateOrder:'날짜 순서를 확인하세요',dateAfter:'반품 마감일은 제품 수령일보다 뒤여야 합니다.',daysLeft:n=>`입력한 마감일까지 약 ${n}일 남았습니다. 판매자 고지 날짜가 우선합니다.`,daysOver:n=>`입력한 마감일이 ${n}일 지났습니다.`,copy:'결과 복사',reset:'기록 초기화',resetAgain:'한 번 더 눌러 초기화',footer:'모든 검사 기록은 브라우저의 localStorage에만 저장됩니다.',pending:'미확인',pass:'정상',issue:'문제',na:'해당 없음',result:'결과',start:'전체화면 검사 시작',continue:'화면 검사 이어하기',replay:'화면 검사 다시 보기',duration:'약 5분 · 결과는 이 브라우저에만 저장됩니다',summary:(p,i,n)=>`${p} 정상 · ${i} 문제 · ${n} 미확인`,verdictIssue:n=>`${n} ISSUE${n>1?'S':''} FOUND`,issueTitle:'문제가 발견됐습니다.',issueCopy:'사진·영상과 연결 조건을 남기고 반품 기한 전에 판매자에게 판정 기준을 확인하세요.',completeTitle:'모든 점검이 정상입니다.',completeCopy:'며칠 사용 후 발열과 새 불량화소를 한 번 더 확인하면 최종 판단 근거가 충분합니다.',screenTitle:'화면 검사는 끝났습니다.',screenCopy:n=>`장비 점검 ${n}개를 마치면 최종 결과를 정리할 수 있습니다.`,remaining:n=>`${n}개 항목이 남았습니다.`,openTitle:'아직 판단할 단계가 아닙니다.',progressCopy:'미확인 항목을 끝내고 문제 발견 항목이 없는지 확인하세요.',openCopy:'화면 검사와 장비 점검 결과를 기록하면 남은 항목과 문제를 모아 보여줍니다.',fullscreenSupported:'지원',fullscreenLimited:'제한됨',portrait:'세로',landscape:'가로',mobileResolution:'추정 기기 화면 픽셀',mobileResolutionNote:'브라우저 화면 크기 × 픽셀 배율. 제조사 표기 해상도와 다를 수 있습니다.',orientation:'현재 화면 방향',orientationNote:'검사 기록은 기기를 회전해도 유지됩니다.',desktopResolution:'추정 출력 해상도',desktopResolutionNote:'CSS 화면 크기 × 픽셀 배율. 패널 원해상도는 OS 설정에서 다시 확인하세요.',fullscreenApi:'전체화면 API',fullscreenNote:'미지원 기기에서도 브라우저 영역을 채워 검사를 진행합니다.',keyboard:'KEYBOARD',touchControls:'TOUCH CONTROLS',testAria:l=>`${l} 전체화면 검사`,previous:'이전 화면',next:'다음 화면',passButton:'정상 · P',issueButton:'문제 · F',hint:'4초 뒤 안내가 숨겨집니다 · 화면을 누르면 다시 표시',touchGrid:'터치 영역 격자',touchCount:n=>`${n} / 216칸 확인 · 지나가지 않는 영역이 있으면 문제로 기록하세요.`,switched:l=>`${l} 검사로 전환했습니다.`,browserFallback:'브라우저 영역에서 검사를 시작했습니다.',copied:'검수 결과를 클립보드에 복사했습니다.',resetPrompt:'기록을 지우려면 초기화 버튼을 한 번 더 누르세요.',resetDone:l=>`${l} 검수 기록을 초기화했습니다.`,reportTime:'기록 시각',reportScreen:'추정 화면',reportRefresh:'주사율',reportDisplay:'화면 검사',reportHardware:'장비 점검',reportDisplayIssues:'화면 문제',reportHardwareIssues:'장비 문제',reportReceived:'수령일',reportDeadline:'반품 마감일',none:'없음',notEntered:'미입력',autoBoundary:'<strong>AUTO</strong> 브라우저 신호와 터치 도달 범위는 자동 측정합니다. 실제 패널의 불량화소·빛샘·무라·잔상은 사람 눈이나 외부 카메라가 필요합니다.',frameStable:j=>`프레임 전달 안정 · 타이밍 편차 ${j}%. 광학적 패널 불량은 계속 눈으로 확인해야 합니다.`,frameUnstable:j=>`프레임 타이밍 불안정 · 편차 ${j}%. 백그라운드 작업을 닫고 다시 측정하세요.`,touchAutoPass:'터치 격자 전체에서 포인터 응답을 확인해 이 단계를 자동으로 정상 기록했습니다.',reportCaution:'주의: 브라우저 측정값은 근사값이며 판매자 정책과 OS 표시 설정을 별도로 확인해야 합니다.'
+  title:'화면 검수 도구 — Monitor Check',skip:'본문으로 건너뛰기',language:'언어 선택',deviceSwitch:'검사할 화면 선택',desktop:'PC 모니터',mobile:'모바일',privacy:'설치 없음 · 수집 없음 · 로컬 저장',launch:'화면 검사 진행 상태',progress:'화면 검사 진행률',diagnostics:'브라우저 자동 진단 정보',refreshLabel:'브라우저 측정 주사율',refreshNote:'탭이 활성화된 상태의 근사값입니다.',remeasure:'다시 측정',measuring:'측정 중…',pixelRatio:'픽셀 배율',pixelRatioNote:'1.0 초과면 HiDPI 스케일링이 동작 중입니다.',decisionHeading:'마감일이 아니라,<br>절반 지점에 결정합니다.',decisionCopy:'판매자가 확정한 수령일과 반품 마감일을 입력하면 중간 판단일을 계산합니다. 정책 문구와 주문 화면을 별도로 캡처해 두세요.',scheduleTitle:'반품 일정',scheduleIntro:'날짜는 서버로 전송되지 않고 이 브라우저에만 남습니다.',received:'제품 수령일',deadline:'판매자 확정 마감일',decisionDate:'권장 최종 판단일',enterDate:'날짜를 입력하세요',datePriority:'판매자 고지 마감일이 이 계산보다 항상 우선합니다.',dateOrder:'날짜 순서를 확인하세요',dateAfter:'반품 마감일은 제품 수령일보다 뒤여야 합니다.',daysLeft:n=>`입력한 마감일까지 약 ${n}일 남았습니다. 판매자 고지 날짜가 우선합니다.`,daysOver:n=>`입력한 마감일이 ${n}일 지났습니다.`,copy:'결과 복사',reset:'기록 초기화',resetAgain:'한 번 더 눌러 초기화',footer:'모든 검사 기록은 브라우저의 localStorage에만 저장됩니다.',pending:'미확인',pass:'정상',issue:'문제',na:'해당 없음',result:'결과',start:'전체화면 검사 시작',continue:'화면 검사 이어하기',replay:'화면 검사 다시 보기',duration:'약 5분 · 결과는 이 브라우저에만 저장됩니다',summary:(p,i,n)=>`${p} 정상 · ${i} 문제 · ${n} 미확인`,verdictIssue:n=>`${n}개 문제 발견`,issueTitle:'문제가 발견됐습니다.',issueCopy:'사진·영상과 연결 조건을 남기고 반품 기한 전에 판매자에게 판정 기준을 확인하세요.',completeTitle:'모든 점검이 정상입니다.',completeCopy:'며칠 사용 후 발열과 새 불량화소를 한 번 더 확인하면 최종 판단 근거가 충분합니다.',screenTitle:'화면 검사는 끝났습니다.',screenCopy:n=>`장비 점검 ${n}개를 마치면 최종 결과를 정리할 수 있습니다.`,remaining:n=>`${n}개 항목이 남았습니다.`,openTitle:'아직 판단할 단계가 아닙니다.',progressCopy:'미확인 항목을 끝내고 문제 발견 항목이 없는지 확인하세요.',openCopy:'화면 검사와 장비 점검 결과를 기록하면 남은 항목과 문제를 모아 보여줍니다.',fullscreenSupported:'지원',fullscreenLimited:'제한됨',portrait:'세로',landscape:'가로',mobileResolution:'추정 기기 화면 픽셀',mobileResolutionNote:'브라우저 화면 크기 × 픽셀 배율. 제조사 표기 해상도와 다를 수 있습니다.',orientation:'현재 화면 방향',orientationNote:'검사 기록은 기기를 회전해도 유지됩니다.',desktopResolution:'추정 출력 해상도',desktopResolutionNote:'CSS 화면 크기 × 픽셀 배율. 패널 원해상도는 OS 설정에서 다시 확인하세요.',fullscreenApi:'전체화면 API',fullscreenNote:'미지원 기기에서도 브라우저 영역을 채워 검사를 진행합니다.',keyboard:'KEYBOARD',touchControls:'TOUCH CONTROLS',testAria:l=>`${l} 전체화면 검사`,previous:'이전 화면',next:'다음 화면',passButton:'정상 · P',issueButton:'문제 · F',hint:'4초 뒤 안내가 숨겨집니다 · 화면을 누르면 다시 표시',touchGrid:'터치 영역 격자',touchCount:n=>`${n} / 216칸 확인 · 지나가지 않는 영역이 있으면 문제로 기록하세요.`,switched:l=>`${l} 검사로 전환했습니다.`,browserFallback:'브라우저 영역에서 검사를 시작했습니다.',copied:'검수 결과를 클립보드에 복사했습니다.',resetPrompt:'기록을 지우려면 초기화 버튼을 한 번 더 누르세요.',resetDone:l=>`${l} 검수 기록을 초기화했습니다.`,reportTime:'기록 시각',reportScreen:'추정 화면',reportRefresh:'주사율',reportDisplay:'화면 검사',reportHardware:'장비 점검',reportDisplayIssues:'화면 문제',reportHardwareIssues:'장비 문제',reportReceived:'수령일',reportDeadline:'반품 마감일',none:'없음',notEntered:'미입력',autoBoundary:'<strong>AUTO</strong> 브라우저 신호와 터치 도달 범위는 자동 측정합니다. 실제 패널의 불량화소·빛샘·무라·잔상은 사람 눈이나 외부 카메라가 필요합니다.',frameStable:j=>`프레임 전달 안정 · 타이밍 편차 ${j}%. 광학적 패널 불량은 계속 눈으로 확인해야 합니다.`,frameUnstable:j=>`프레임 타이밍 불안정 · 편차 ${j}%. 백그라운드 작업을 닫고 다시 측정하세요.`,touchAutoPass:'터치 격자 전체에서 포인터 응답을 확인해 이 단계를 자동으로 정상 기록했습니다.',reportCaution:'주의: 브라우저 측정값은 근사값이며 판매자 정책과 OS 표시 설정을 별도로 확인해야 합니다.'
 };
 
 const SUPPORTED_LOCALES = ['ko','en','ja','zh','hi','es','fr','ar','bn','pt','ru','ur','id'];
 
+const verdictKickers = {
+  ko:{complete:'검사 완료',screen:'화면 검사 완료',progress:'검사 진행 중',open:'검사 시작 전'},
+  en:{complete:'INSPECTION COMPLETE',screen:'SCREEN COMPLETE',progress:'INSPECTION IN PROGRESS',open:'INSPECTION OPEN'},
+  ja:{complete:'検査完了',screen:'画面検査完了',progress:'検査中',open:'検査開始前'},
+  zh:{complete:'检测完成',screen:'屏幕检测完成',progress:'检测进行中',open:'检测尚未开始'},
+  hi:{complete:'जाँच पूरी हुई',screen:'स्क्रीन जाँच पूरी हुई',progress:'जाँच जारी है',open:'जाँच शुरू नहीं हुई'},
+  es:{complete:'INSPECCIÓN COMPLETA',screen:'PRUEBA DE PANTALLA COMPLETA',progress:'INSPECCIÓN EN CURSO',open:'INSPECCIÓN SIN INICIAR'},
+  fr:{complete:'CONTRÔLE TERMINÉ',screen:'TEST D’ÉCRAN TERMINÉ',progress:'CONTRÔLE EN COURS',open:'CONTRÔLE NON DÉMARRÉ'},
+  ar:{complete:'اكتمل الفحص',screen:'اكتمل فحص الشاشة',progress:'الفحص جارٍ',open:'لم يبدأ الفحص'},
+  bn:{complete:'পরীক্ষা সম্পন্ন',screen:'স্ক্রিন পরীক্ষা সম্পন্ন',progress:'পরীক্ষা চলছে',open:'পরীক্ষা শুরু হয়নি'},
+  pt:{complete:'INSPEÇÃO CONCLUÍDA',screen:'TESTE DE TELA CONCLUÍDO',progress:'INSPEÇÃO EM ANDAMENTO',open:'INSPEÇÃO NÃO INICIADA'},
+  ru:{complete:'ПРОВЕРКА ЗАВЕРШЕНА',screen:'ПРОВЕРКА ЭКРАНА ЗАВЕРШЕНА',progress:'ПРОВЕРКА ИДЁТ',open:'ПРОВЕРКА НЕ НАЧАТА'},
+  ur:{complete:'معائنہ مکمل',screen:'اسکرین کا معائنہ مکمل',progress:'معائنہ جاری ہے',open:'معائنہ شروع نہیں ہوا'},
+  id:{complete:'PEMERIKSAAN SELESAI',screen:'TES LAYAR SELESAI',progress:'PEMERIKSAAN BERLANGSUNG',open:'PEMERIKSAAN BELUM DIMULAI'}
+};
+
 function preferredLocale() {
-  const browserLocale = (navigator.languages?.[0] || navigator.language || 'ko').toLowerCase();
-  const match = SUPPORTED_LOCALES.find(locale => browserLocale === locale || browserLocale.startsWith(`${locale}-`));
-  return match || 'ko';
+  const browserLocales = navigator.languages?.length ? navigator.languages : [navigator.language || 'ko'];
+  for (const browserLocale of browserLocales) {
+    const normalized = String(browserLocale).toLowerCase();
+    const match = SUPPORTED_LOCALES.find(locale => normalized === locale || normalized.startsWith(`${locale}-`));
+    if (match) return match;
+  }
+  return 'ko';
 }
 
 function ui() {
@@ -826,6 +846,7 @@ let hideTimer;
 let toastTimer;
 let resetArmed = false;
 let lastFrameJitter = null;
+let refreshMeasurementId = 0;
 
 const $ = id => document.getElementById(id);
 const home = $('home');
@@ -920,6 +941,7 @@ function counts(values) {
 
 function renderVerdict() {
   const copy = ui();
+  const kicker = verdictKickers[state.locale] || verdictKickers.ko;
   const result = activeResult();
   const visual = counts(result.visual);
   const manualValues = manualChecks.map(item => result.manual[item.id]);
@@ -937,16 +959,16 @@ function renderVerdict() {
     $('verdictCopy').textContent = copy.issueCopy;
   } else if (totalComplete === total) {
     verdict.classList.add('done');
-    $('verdictKicker').textContent = 'INSPECTION COMPLETE';
+    $('verdictKicker').textContent = kicker.complete;
     $('verdictTitle').textContent = copy.completeTitle;
     $('verdictCopy').textContent = copy.completeCopy;
   } else if (visual.complete === steps.length) {
     verdict.classList.add('done');
-    $('verdictKicker').textContent = 'SCREEN COMPLETE';
+    $('verdictKicker').textContent = kicker.screen;
     $('verdictTitle').textContent = copy.screenTitle;
     $('verdictCopy').textContent = copy.screenCopy(manualChecks.length - manual.complete);
   } else {
-    $('verdictKicker').textContent = totalComplete ? 'INSPECTION IN PROGRESS' : 'INSPECTION OPEN';
+    $('verdictKicker').textContent = totalComplete ? kicker.progress : kicker.open;
     $('verdictTitle').textContent = totalComplete ? copy.remaining(total - totalComplete) : copy.openTitle;
     $('verdictCopy').textContent = totalComplete ? copy.progressCopy : copy.openCopy;
   }
@@ -1206,12 +1228,14 @@ function resetResults() {
 
 function measureRefreshRate() {
   const target = $('refreshRate');
+  const measurementId = ++refreshMeasurementId;
   lastFrameJitter = null;
   target.textContent = ui().measuring;
   $('refreshNote').textContent = ui().refreshNote;
   const intervals = [];
   let previous;
   function sample(time) {
+    if (measurementId !== refreshMeasurementId) return;
     if (previous !== undefined) {
       const interval = time - previous;
       if (interval > 3 && interval < 50) intervals.push(interval);
