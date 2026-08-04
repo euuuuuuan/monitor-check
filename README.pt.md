@@ -22,7 +22,7 @@ O aplicativo e o README estão disponíveis em 13 idiomas. O aplicativo mantém 
 
 ## O que o navegador pode e não pode verificar
 
-O navegador pode medir ou auxiliar com tamanho da tela × `devicePixelRatio`, API de tela cheia, orientação, taxa aproximada e variação de quadros via `requestAnimationFrame`, além dos eventos que alcançam as 216 células da grade de toque.
+O navegador pode medir ou auxiliar com tamanho da tela × `devicePixelRatio`, API de tela cheia, orientação, taxa aproximada e variação de quadros via `requestAnimationFrame`, além dos eventos que alcançam as 216 células da grade de toque. Em aparelhos com ponteiro grosso, a etapa é marcada automaticamente como correta quando todas as células respondem.
 
 Uma página web no aparelho **não pode fotografar nem ler o painel físico**. Pixels mortos, vazamento, mura OLED, burn-in, desvio de cor e rastros reais exigem inspeção visual ou câmera/medidor externo calibrado. Uma célula vazia também pode ter sido pulada; percorra a grade novamente antes de declarar defeito.
 
@@ -43,6 +43,8 @@ Uma página web no aparelho **não pode fotografar nem ler o painel físico**. P
 | <kbd>F</kbd> / <kbd>2</kbd> | Registrar problema e continuar |
 | <kbd>H</kbd> | Mostrar/ocultar instruções |
 | <kbd>Esc</kbd> | Encerrar o teste |
+
+O painel de instruções se oculta após quatro segundos para não cobrir o padrão. Selecione a tela para exibi-lo novamente.
 
 ## Principais recursos
 

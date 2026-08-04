@@ -22,7 +22,7 @@ La aplicación y el README están disponibles en 13 idiomas. La aplicación recu
 
 ## Lo que el navegador puede y no puede comprobar
 
-El navegador puede medir o ayudar con el tamaño de pantalla × `devicePixelRatio`, la API de pantalla completa, la orientación, una frecuencia aproximada y la variación de fotogramas mediante `requestAnimationFrame`, y la llegada de eventos a las 216 celdas táctiles.
+El navegador puede medir o ayudar con el tamaño de pantalla × `devicePixelRatio`, la API de pantalla completa, la orientación, una frecuencia aproximada y la variación de fotogramas mediante `requestAnimationFrame`, y la llegada de eventos a las 216 celdas táctiles. En dispositivos de puntero grueso, el paso se marca automáticamente como correcto cuando responden todas las celdas.
 
 Una página web en el mismo dispositivo **no puede fotografiar ni leer el panel físico**. Los píxeles muertos, fugas, mura OLED, quemado, diferencias de color y estelas reales requieren inspección visual o una cámara/medidor externo calibrado. Una celda vacía también puede haberse omitido: vuelve a recorrer la cuadrícula antes de declarar un fallo.
 
@@ -43,6 +43,8 @@ Una página web en el mismo dispositivo **no puede fotografiar ni leer el panel 
 | <kbd>F</kbd> / <kbd>2</kbd> | Registrar problema y continuar |
 | <kbd>H</kbd> | Mostrar u ocultar instrucciones |
 | <kbd>Esc</kbd> | Terminar la prueba |
+
+El panel de instrucciones se oculta después de cuatro segundos para no tapar el patrón. Selecciona la pantalla para volver a mostrarlo.
 
 ## Funciones principales
 

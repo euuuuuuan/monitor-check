@@ -22,7 +22,7 @@ Aplikasi dan README tersedia dalam 13 bahasa. Aplikasi mengingat bahasa pilihan.
 
 ## Yang dapat dan tidak dapat diperiksa browser
 
-Browser dapat mengukur atau membantu memeriksa ukuran layar × `devicePixelRatio`, API layar penuh, orientasi, perkiraan refresh rate dan variasi waktu frame melalui `requestAnimationFrame`, serta peristiwa penunjuk yang mencapai 216 sel kisi sentuh.
+Browser dapat mengukur atau membantu memeriksa ukuran layar × `devicePixelRatio`, API layar penuh, orientasi, perkiraan refresh rate dan variasi waktu frame melalui `requestAnimationFrame`, serta peristiwa penunjuk yang mencapai 216 sel kisi sentuh. Pada perangkat berpenunjuk kasar, langkah otomatis ditandai baik saat semua sel merespons.
 
 Halaman web pada perangkat yang sama **tidak dapat memotret atau membaca panel fisik**. Piksel mati, kebocoran cahaya, OLED mura, burn-in, perbedaan warna, dan ghosting nyata tetap memerlukan mata atau kamera/pengukur eksternal yang dikalibrasi. Sel sentuh kosong juga mungkin terlewat; sapu kisi lagi sebelum menyatakan kerusakan.
 
@@ -43,6 +43,8 @@ Halaman web pada perangkat yang sama **tidak dapat memotret atau membaca panel f
 | <kbd>F</kbd> / <kbd>2</kbd> | Catat masalah dan lanjutkan |
 | <kbd>H</kbd> | Tampilkan/sembunyikan petunjuk |
 | <kbd>Esc</kbd> | Akhiri pemeriksaan |
+
+Panel petunjuk tersembunyi setelah empat detik agar tidak menutupi pola. Pilih layar untuk menampilkannya lagi.
 
 ## Fitur utama
 

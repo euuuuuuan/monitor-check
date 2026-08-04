@@ -22,7 +22,7 @@ L'application et le README existent en 13 langues. L'application mémorise la la
 
 ## Ce que le navigateur peut et ne peut pas contrôler
 
-Le navigateur peut mesurer ou aider à vérifier la taille d'écran × `devicePixelRatio`, l'API plein écran, l'orientation, une fréquence approximative et les variations de trame via `requestAnimationFrame`, ainsi que l'arrivée des événements dans les 216 cellules tactiles.
+Le navigateur peut mesurer ou aider à vérifier la taille d'écran × `devicePixelRatio`, l'API plein écran, l'orientation, une fréquence approximative et les variations de trame via `requestAnimationFrame`, ainsi que l'arrivée des événements dans les 216 cellules tactiles. Sur un appareil à pointeur grossier, l'étape est automatiquement notée correcte lorsque toutes les cellules répondent.
 
 Une page web sur l'appareil **ne peut ni photographier ni lire la dalle physique**. Pixels morts, fuites, mura OLED, marquage, écarts de couleur et rémanence réelle exigent une inspection visuelle ou une caméra/un instrument externe étalonné. Une cellule vide peut aussi avoir été oubliée : repassez sur la grille avant de conclure à une panne.
 
@@ -43,6 +43,8 @@ Une page web sur l'appareil **ne peut ni photographier ni lire la dalle physique
 | <kbd>F</kbd> / <kbd>2</kbd> | Noter un problème et continuer |
 | <kbd>H</kbd> | Afficher/masquer les instructions |
 | <kbd>Esc</kbd> | Terminer le test |
+
+Le panneau d'instructions se masque après quatre secondes pour ne pas couvrir le motif. Sélectionnez l'écran pour le faire réapparaître.
 
 ## Fonctions principales
 
