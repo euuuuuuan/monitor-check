@@ -844,6 +844,8 @@ if (currentStep < 0) currentStep = 0;
 let testing = false;
 let hideTimer;
 let toastTimer;
+let markTimer;
+let markPending = false;
 let resetArmed = false;
 let lastFrameJitter = null;
 let refreshMeasurementId = 0;
@@ -1108,6 +1110,8 @@ function begin() {
 
 function stop(scrollToDecision = false) {
   testing = false;
+  markPending = false;
+  clearTimeout(markTimer);
   document.body.classList.remove('testing');
   clearTimeout(hideTimer);
   test.hidden = true;
@@ -1119,19 +1123,28 @@ function stop(scrollToDecision = false) {
 }
 
 function move(delta) {
+  if (markPending) return;
   currentStep = (currentStep + delta + steps.length) % steps.length;
   drawStep();
 }
 
 function mark(status) {
+  if (markPending) return;
+  markPending = true;
   activeResult().visual[currentStep] = status;
   saveState();
   $('hudStatus').textContent = statusLabel(status);
   $('hudStatus').className = `hud-status ${status}`;
   if (currentStep === steps.length - 1) {
-    setTimeout(() => stop(true),280);
+    markTimer = setTimeout(() => {
+      markPending = false;
+      if (testing) stop(true);
+    },280);
   } else {
-    setTimeout(() => move(1),220);
+    markTimer = setTimeout(() => {
+      markPending = false;
+      if (testing) move(1);
+    },220);
   }
 }
 
